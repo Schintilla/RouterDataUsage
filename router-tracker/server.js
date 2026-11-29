@@ -3,6 +3,7 @@ const cors = require('cors');
 const cron = require('cron');
 const csvEngine = require('./csvEngine');
 const scrapeRouterData = require('./scraper');
+const puppeteer = require('puppeteer');
 
 require('dotenv').config({ path: './login.env' });
 
@@ -13,6 +14,8 @@ app.set('view engine', 'ejs');
 
 app.use('/js/chart.js', express.static(__dirname + '/node_modules/chart.js/dist/chart.umd.js'));
 app.use('/js/chartjs-plugin-annotation.js', express.static(__dirname + '/node_modules/chartjs-plugin-annotation/dist/chartjs-plugin-annotation.min.js'));
+
+const BYTES_PER_GB = 1024 * 1024 * 1024;
 
 function getDaysArray(start, end) {
   const arr = [];
@@ -51,21 +54,83 @@ function formatToDdMmm(dateStr) {
   }
 }
 
+app.get('/api/speedtest', async (req, res) => {
+  let browser;
+  try {
+    browser = await puppeteer.launch({
+      headless: 'new',
+      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
+    const page = await browser.newPage();
+    await page.goto('https://fast.com', { waitUntil: 'domcontentloaded', timeout: 10000 });
+
+    // Wait for a non-zero reading to start appearing, then give it up to 3 seconds to finish
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#speed-value');
+      return el && parseFloat(el.innerText) > 0;
+    }, { timeout: 5000 }).catch(() => {});
+
+    await page.waitForSelector('#speed-value.succeeded', { timeout: 3000 }).catch(() => {});
+
+    const speedResult = await page.evaluate(() => {
+      const val = document.querySelector('#speed-value')?.innerText.trim() || '0';
+      const unit = document.querySelector('#speed-units')?.innerText.trim() || 'Mbps';
+      return `${val} ${unit}`;
+    });
+
+    await browser.close();
+    res.json({ success: true, speed: speedResult });
+  } catch (err) {
+    if (browser) await browser.close().catch(() => {});
+    console.error('⚠️ Fast.com speed test error:', err.message);
+    res.json({ success: false, speed: 'Unavailable' });
+  }
+});
+
+
+
 app.get('/api/usage', (req, res) => {
   try {
     const rawRows = csvEngine.readAll() || [];
-    const cleanRows = rawRows.filter(row => row.date && !isNaN(row.total_bytes) && row.total_bytes > 0 && row.date.length === 10);
+    const cleanRows = rawRows.filter(row => row.date && !isNaN(row.total_bytes) && Number(row.total_bytes) > 0 && row.date.length === 10);
     
     if (cleanRows.length === 0) {
       return res.json({ daily: [], weekly: [], monthly: [], predictionGB: 0, latestRaw: null });
     }
     
-    const chronologicalRows = [...cleanRows].sort((a, b) => a.date.localeCompare(b.date));
+    const sortedRows = [...cleanRows].sort((a, b) => a.date.localeCompare(b.date));
+
+    // Backup safety check in case any older CSV rows had a mid-month reset before csvEngine was updated
+    let activeMonth = null;
+    let fallbackOffsetBytes = 0;
+    let prevTotalBytes = 0;
+
+    const chronologicalRows = sortedRows.map(row => {
+      const rowMonth = row.date.substring(0, 7);
+      const currentTotal = Number(row.total_bytes);
+
+      if (rowMonth !== activeMonth) {
+        activeMonth = rowMonth;
+        fallbackOffsetBytes = 0;
+        prevTotalBytes = currentTotal;
+      } else {
+        if (currentTotal < prevTotalBytes) {
+          fallbackOffsetBytes += prevTotalBytes;
+        }
+        prevTotalBytes = currentTotal;
+      }
+
+      return {
+        ...row,
+        total_bytes: currentTotal + fallbackOffsetBytes
+      };
+    });
+
     const filledDailyData = [];
     
     for (let i = 0; i < chronologicalRows.length; i++) {
       const currentEntry = chronologicalRows[i];
-      const currentGB = currentEntry.total_bytes / 1e9;
+      const currentGB = currentEntry.total_bytes / BYTES_PER_GB;
       const cleanDateStr = currentEntry.date;
       const extractedMonth = cleanDateStr.substring(0, 7);
       
@@ -89,7 +154,7 @@ app.get('/api/usage', (req, res) => {
       
       const deltaBytes = currentEntry.total_bytes - prevEntry.total_bytes;
       const trueDeltaBytes = deltaBytes >= 0 ? deltaBytes : currentEntry.total_bytes;
-      const totalDeltaGB = trueDeltaBytes / 1e9;
+      const totalDeltaGB = trueDeltaBytes / BYTES_PER_GB;
       
       if (daysGap > 1 && daysGap < 365) {
         const averageUsagePerDayGB = totalDeltaGB / daysGap;
@@ -98,7 +163,7 @@ app.get('/api/usage', (req, res) => {
         
         missingDates.forEach((gapDate) => {
           const stepIndex = missingDates.indexOf(gapDate) + 1;
-          let calculatedAbsoluteGB = (prevEntry.total_bytes / 1e9) + (averageUsagePerDayGB * stepIndex);
+          let calculatedAbsoluteGB = (prevEntry.total_bytes / BYTES_PER_GB) + (averageUsagePerDayGB * stepIndex);
           if (deltaBytes < 0) calculatedAbsoluteGB = averageUsagePerDayGB * stepIndex; 
           
           filledDailyData.push({
@@ -147,7 +212,6 @@ app.get('/api/usage', (req, res) => {
       };
     });
 
-    // 🔮 FIX: Enforce clean day string boundaries to account for the remaining calendar days
     let forecastPredictionGB = 0;
     if (filledDailyData.length > 0) {
       const latestEntry = filledDailyData[filledDailyData.length - 1];
@@ -157,7 +221,6 @@ app.get('/api/usage', (req, res) => {
       if (currentMonthLogs.length > 0) {
         const currentMonthUsageMaxGB = currentMonthLogs[currentMonthLogs.length - 1].absoluteTotalGB;
         
-        // Isolate calendar fields via string array index to eliminate timezone slips
         const dateStringParts = latestEntry.date.split('-');
         const daysPassedInMonth = parseInt(dateStringParts[2], 10); 
         
