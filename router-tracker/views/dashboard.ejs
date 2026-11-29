@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZTE G5TS Data Tracker</title>
+  <title>ZTE G5TS Data Tracker - Vodacom 5G</title>
   <style>
     :root {
       --bg-primary: #f8fafc;
@@ -65,6 +65,12 @@
       transition: background-color 0.2s;
     }
 
+    .btn-sm {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.8125rem;
+      margin-top: 0.65rem;
+    }
+
     .btn-primary {
       background-color: var(--primary);
       color: white;
@@ -92,20 +98,9 @@
       background-color: #b91c1c;
     }
 
-    .alert-banner {
-      display: none;
-      background-color: #fee2e2;
-      border-left: 4px solid var(--danger);
-      color: #991b1b;
-      padding: 1rem;
-      border-radius: 0.375rem;
-      margin-bottom: 2rem;
-      font-weight: 500;
-    }
-
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 1.5rem;
       margin-bottom: 2.5rem;
     }
@@ -128,8 +123,24 @@
       font-weight: 600;
     }
 
+    .card-subtitle-link {
+      font-size: 0.8125rem;
+      margin-top: -0.25rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-subtitle-link a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .card-subtitle-link a:hover {
+      text-decoration: underline;
+    }
+
     .card-value {
-      font-size: 2.25rem;
+      font-size: 2.1rem;
       font-weight: 700;
       margin-bottom: 0.25rem;
     }
@@ -186,25 +197,32 @@
   <div class="container">
     <header>
       <div>
-        <h1>ZTE G5TS Data Tracker</h1>
+        <h1>ZTE G5TS Data Tracker - Vodacom 5G</h1>
       </div>
       <div class="btn-group">
         <button id="scrapeBtn" class="btn-primary" onclick="triggerManualScrape()">🔄 Refresh Live Data</button>
-        <button class="btn-success" onclick="window.open('https://speedtest.net', '_blank')">🚀 Speed Test</button>
         <button class="btn-danger" onclick="triggerApplicationShutdown()">🛑 Close Application</button>
       </div>
     </header>
 
-    <div id="quotaAlert" class="alert-banner">
-      ⚠️ Attention: Your line threshold profile has breached the 450 GB soft cap allocation limit!
-    </div>
-
     <div class="grid">
       <div id="actualCard" class="card">
-        <div class="card-title">Current Volume Target</div>
+        <div class="card-title">Current Monthly Usage</div>
         <div id="actualTotalDisplay" class="card-value">0.00 GB</div>
         <div id="lastUpdatedDisplay" class="card-status">Loading latest parameters...</div>
+        <div class="card-status" style="margin-top: 0.25rem;">Throttled to 1 Mbps after 450 GB</div>
       </div>
+
+      <div id="speedCard" class="card">
+        <div class="card-title">Current Speed (Quick Test)</div>
+        <div id="currentSpeedDisplay" class="card-value">Testing...</div>
+        <div class="card-status">
+          <a href="https://fast.com" target="_blank" rel="noopener noreferrer">Fast.com</a>
+        </div>
+        <div class="card-status" style="margin-top: 0.25rem;">Subscribed Line Speed: <strong>50 Mbps</strong></div>
+        <button class="btn-success btn-sm" onclick="window.open('https://speedtest.net', '_blank')">🚀 Speed Test</button>
+      </div>
+
 
       <div id="remainingCard" class="card">
         <div class="card-title">Amount Remaining</div>
@@ -236,6 +254,32 @@
     let myChart = null;
     let currentActiveTab = 'daily';
 
+    function formatSize(gbValue) {
+      if (gbValue >= 1024) {
+        return (gbValue / 1024).toFixed(2) + " TB";
+      }
+      return gbValue.toFixed(2) + " GB";
+    }
+
+    async function runStartupSpeedTest() {
+      const displayEl = document.getElementById('currentSpeedDisplay');
+      const speedCard = document.getElementById('speedCard');
+
+      displayEl.innerText = "Testing...";
+
+      try {
+        const response = await fetch('/api/speedtest');
+        const result = await response.json();
+        const speedText = result.speed || "Unavailable";
+
+        displayEl.innerText = speedText;
+        speedCard.style.borderLeftColor = result.success ? "#16a34a" : "#64748b";
+      } catch (err) {
+        displayEl.innerText = "Unavailable";
+        speedCard.style.borderLeftColor = "#64748b";
+      }
+    }
+
     async function fetchData() {
       try {
         const response = await fetch('/api/usage');
@@ -245,71 +289,49 @@
           // Binary standards conversion (1024^3)
           const currentReadingGB = processedData.latestRaw.total_bytes / (1024 * 1024 * 1024);
           
-          let displayedTotalText = currentReadingGB.toFixed(2) + " GB";
-          if (currentReadingGB >= 1024) {
-            displayedTotalText = (currentReadingGB / 1024).toFixed(2) + " TB";
-          }
-          
-          document.getElementById('actualTotalDisplay').innerText = displayedTotalText;
+          document.getElementById('actualTotalDisplay').innerText = formatSize(currentReadingGB);
           document.getElementById('lastUpdatedDisplay').innerText = "Last updated: " + processedData.latestRaw.date;
           
-          // --- 1. AMOUNT REMAINING & DAILY BUDGET CALCULATION ---
+          // --- 1. AMOUNT REMAINING & DAILY AVERAGES ---
           const allowanceLimitGB = 450;
           const remainingDataGB = allowanceLimitGB - currentReadingGB;
           const remainingCard = document.getElementById('remainingCard');
           
-          // Calculate remaining days in current calendar month (inclusive of today)
           const now = new Date();
           const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+          const daysElapsed = Math.max(1, now.getDate());
           const daysRemaining = Math.max(1, daysInMonth - now.getDate() + 1);
 
+          const avgDailyToDateGB = currentReadingGB / daysElapsed;
+
           if (remainingDataGB > 0) {
-            let displayedRemainingText = remainingDataGB.toFixed(2) + " GB";
-            if (remainingDataGB >= 1024) {
-              displayedRemainingText = (remainingDataGB / 1024).toFixed(2) + " TB";
-            }
             const dailyAllowanceGB = remainingDataGB / daysRemaining;
             
-            document.getElementById('remainingDisplay').innerText = displayedRemainingText;
-            document.getElementById('remainingStatusText').innerText = `Daily use to be ${dailyAllowanceGB.toFixed(2)} GB to remain within cap`;
+            document.getElementById('remainingDisplay').innerText = formatSize(remainingDataGB);
+            document.getElementById('remainingStatusText').innerHTML =
+              `Average used daily is <strong>${formatSize(avgDailyToDateGB)}</strong><br>` +
+              `Average daily use to be less than <strong>${formatSize(dailyAllowanceGB)}</strong>`;
             remainingCard.style.borderLeftColor = "#16a34a";
-            document.getElementById('quotaAlert').style.display = 'none';
           } else {
-            const overageGB = Math.abs(remainingDataGB);
             document.getElementById('remainingDisplay').innerText = "0.00 GB";
-            document.getElementById('remainingStatusText').innerText = `Cap exceeded by ${overageGB.toFixed(2)} GB (Throttled at 1 Mbps)`;
+            document.getElementById('remainingStatusText').innerHTML =
+              `Average used daily is <strong>${formatSize(avgDailyToDateGB)}</strong><br>` +
+              `<strong>Cap reached and exceeded</strong>`;
             remainingCard.style.borderLeftColor = "#ef4444";
-            document.getElementById('quotaAlert').style.display = 'block';
           }
 
-          // --- 2. FORECASTED MONTH-END & AVERAGE BASIS ---
+          // --- 2. FORECASTED MONTH-END ---
           const predictedGB = processedData.predictionGB || 0;
           const forecastCard = document.getElementById('forecastCard');
-          let displayedForecastText = predictedGB.toFixed(2) + " GB";
-          if (predictedGB >= 1024) {
-            displayedForecastText = (predictedGB / 1024).toFixed(2) + " TB";
-          }
-          document.getElementById('forecastDisplay').innerText = displayedForecastText;
-
-          // Calculate average daily usage over logged days
-          const dailyList = processedData.daily || [];
-          const numDays = dailyList.length;
-          if (numDays > 0) {
-            const totalLoggedUsage = dailyList.reduce((sum, item) => sum + (item.usageGB || 0), 0);
-            const avgDailyGB = totalLoggedUsage / numDays;
-            const dayWord = numDays === 1 ? "day" : "days";
-            document.getElementById('forecastBasisText').innerText = `Based on an average daily use of ${avgDailyGB.toFixed(2)} GB over the past ${numDays} ${dayWord}`;
-          } else {
-            document.getElementById('forecastBasisText').innerText = "Not enough daily history yet";
-          }
+          document.getElementById('forecastDisplay').innerText = formatSize(predictedGB);
+          document.getElementById('forecastBasisText').innerText =
+            `Based on ${formatSize(avgDailyToDateGB)}/day over ${daysInMonth} days`;
 
           if (predictedGB > allowanceLimitGB) {
-            document.getElementById('forecastStatusText').innerText = "⚠️ Cap may be exceeded";
-            document.getElementById('forecastStatusText').style.color = "#dc2626";
+            document.getElementById('forecastStatusText').innerText = "⚠️ Will exceed cap";
             forecastCard.style.borderLeftColor = "#ef4444";
           } else {
             document.getElementById('forecastStatusText').innerText = "✅ On track to stay within cap";
-            document.getElementById('forecastStatusText').style.color = "#16a34a";
             forecastCard.style.borderLeftColor = "#16a34a";
           }
         }
@@ -408,20 +430,16 @@
         const labels = processedData.daily.map(item => item.date);
         const dataPoints = processedData.daily.map(item => item.usageGB);
 
-        // Highlight columns in the current month in green (#16a34a), prior month in blue (#2563eb)
-        const now = new Date();
-        const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-        const currentMonthShort = now.toLocaleString('en-US', { month: 'short' });
-
-        const barColors = labels.map(dateStr => {
-          const isCurrentMonth = dateStr.startsWith(currentYearMonth) || dateStr.includes(currentMonthShort);
-          return isCurrentMonth ? '#16a34a' : '#2563eb';
-        });
+        const latestLabel = labels.at(-1) || '';
+        const currentMonthAbbr = latestLabel.split('-').at(1) || '';
+        const dailyColors = labels.map(dateLabel =>
+          dateLabel.endsWith('-' + currentMonthAbbr) ? '#16a34a' : '#2563eb'
+        );
 
         renderChart(labels, [{
-          label: 'Data Consumed Today (GB) — Green: Current Month',
+          label: 'Data Consumed Today (GB)',
           data: dataPoints,
-          backgroundColor: barColors,
+          backgroundColor: dailyColors,
           borderRadius: 4
         }], 'Actual Daily Increments', 15.0, 'Daily FUP Budget');
         
@@ -450,6 +468,7 @@
     }
 
     fetchData();
+    runStartupSpeedTest();
   </script>
 </body>
 </html>
