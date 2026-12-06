@@ -292,47 +292,72 @@
           document.getElementById('actualTotalDisplay').innerText = formatSize(currentReadingGB);
           document.getElementById('lastUpdatedDisplay').innerText = "Last updated: " + processedData.latestRaw.date;
           
-          // --- 1. AMOUNT REMAINING & DAILY AVERAGES ---
-          const allowanceLimitGB = 450;
-          const remainingDataGB = allowanceLimitGB - currentReadingGB;
-          const remainingCard = document.getElementById('remainingCard');
-          
+          // --- CURRENT MONTH ISOLATION ---
           const now = new Date();
+          const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+          const currentMonthAbbr = monthNames.at(now.getMonth());
           const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
           const daysElapsed = Math.max(1, now.getDate());
           const daysRemaining = Math.max(1, daysInMonth - now.getDate() + 1);
 
-          const avgDailyToDateGB = currentReadingGB / daysElapsed;
+          // Sum daily increments strictly for the current month
+          let currentMonthDailySumGB = 0;
+          if (Array.isArray(processedData.daily)) {
+            currentMonthDailySumGB = processedData.daily
+              .filter(item => String(item.date).endsWith('-' + currentMonthAbbr))
+              .reduce((sum, item) => sum + (Number(item.usageGB) || 0), 0);
+          }
+
+          // Use current month's summed daily usage (or currentReadingGB if router already reset for the new month)
+          const currentMonthUsageGB = currentMonthDailySumGB > 0 ? currentMonthDailySumGB : currentReadingGB;
+
+          // Average used daily based strictly on current month only (Day 1 = Day 1's usage)
+          const avgDailyCurrentMonthGB = currentMonthUsageGB / daysElapsed;
+
+          // --- 1. AMOUNT REMAINING & DAILY AVERAGES ---
+          const allowanceLimitGB = 450;
+          const remainingDataGB = allowanceLimitGB - currentMonthUsageGB;
+          const remainingCard = document.getElementById('remainingCard');
 
           if (remainingDataGB > 0) {
             const dailyAllowanceGB = remainingDataGB / daysRemaining;
             
             document.getElementById('remainingDisplay').innerText = formatSize(remainingDataGB);
             document.getElementById('remainingStatusText').innerHTML =
-              `Average used daily is <strong>${formatSize(avgDailyToDateGB)}</strong><br>` +
+              `Average used daily is <strong>${formatSize(avgDailyCurrentMonthGB)}</strong><br>` +
               `Average daily use to be less than <strong>${formatSize(dailyAllowanceGB)}</strong>`;
             remainingCard.style.borderLeftColor = "#16a34a";
           } else {
             document.getElementById('remainingDisplay').innerText = "0.00 GB";
             document.getElementById('remainingStatusText').innerHTML =
-              `Average used daily is <strong>${formatSize(avgDailyToDateGB)}</strong><br>` +
+              `Average used daily is <strong>${formatSize(avgDailyCurrentMonthGB)}</strong><br>` +
               `<strong>Cap reached and exceeded</strong>`;
             remainingCard.style.borderLeftColor = "#ef4444";
           }
 
-          // --- 2. FORECASTED MONTH-END ---
-          const predictedGB = processedData.predictionGB || 0;
+          // --- 2. FORECASTED MONTH-END (CURRENT MONTH ONLY, MIN 7 DAYS) ---
           const forecastCard = document.getElementById('forecastCard');
-          document.getElementById('forecastDisplay').innerText = formatSize(predictedGB);
-          document.getElementById('forecastBasisText').innerText =
-            `Based on ${formatSize(avgDailyToDateGB)}/day over ${daysInMonth} days`;
 
-          if (predictedGB > allowanceLimitGB) {
-            document.getElementById('forecastStatusText').innerText = "⚠️ Will exceed cap";
-            forecastCard.style.borderLeftColor = "#ef4444";
+          if (daysElapsed < 7) {
+            document.getElementById('forecastDisplay').innerText = "Pending...";
+            document.getElementById('forecastBasisText').innerText =
+              `Day ${daysElapsed} of 7 minimum required`;
+            document.getElementById('forecastStatusText').innerText =
+              `⏳ Forecast available from Day 7`;
+            forecastCard.style.borderLeftColor = "#64748b";
           } else {
-            document.getElementById('forecastStatusText').innerText = "✅ On track to stay within cap";
-            forecastCard.style.borderLeftColor = "#16a34a";
+            const predictedCurrentMonthGB = avgDailyCurrentMonthGB * daysInMonth;
+            document.getElementById('forecastDisplay').innerText = formatSize(predictedCurrentMonthGB);
+            document.getElementById('forecastBasisText').innerText =
+              `Based on ${formatSize(avgDailyCurrentMonthGB)}/day over ${daysInMonth} days`;
+
+            if (predictedCurrentMonthGB > allowanceLimitGB) {
+              document.getElementById('forecastStatusText').innerText = "⚠️ Will exceed cap";
+              forecastCard.style.borderLeftColor = "#ef4444";
+            } else {
+              document.getElementById('forecastStatusText').innerText = "✅ On track to stay within cap";
+              forecastCard.style.borderLeftColor = "#16a34a";
+            }
           }
         }
         
@@ -341,6 +366,7 @@
         console.error("Error reading records:", err);
       }
     }
+
 
     async function triggerManualScrape() {
       const btn = document.getElementById('scrapeBtn');
