@@ -105,7 +105,7 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
    - Status Line: `⚠️ Will exceed cap` (red border `#ef4444` when `> 450 GB`) or `✅ On track to stay within cap` (green border `#16a34a`).
 
 ### Charts (`Chart.js` + `chartjs-plugin-annotation`)
-- **Daily Profile (`daily`):** Bars matching the active month (`dateLabel.endsWith('-' + currentMonthAbbr)`) render in **green (`#16a34a`)**; prior month bars render in **blue (`#2563eb`)**. Red threshold line at `15.0 GB` (`Daily FUP Budget`).
+- **Daily Profile (`daily`):** Bars matching the active month (`dateLabel.endsWith('-' + currentMonthAbbr)`) render in **green (`#16a34a`)**; prior month bars render in **blue (`#2563eb`)**. The legend shows both series: `Current Month (GB)` in green and `Prior Months (GB)` in blue. Red threshold line at `15.0 GB` (`Daily FUP Budget`).
 - **Weekly Summary (`weekly`):** Green bars (`#16a34a`), red threshold line at `105.0 GB` (`Weekly FUP Budget`).
 - **Monthly Cycle (`monthly`):** Purple bars (`#7c3aed`), red threshold line at `450.0 GB` (`Monthly FUP Ceiling`).
 

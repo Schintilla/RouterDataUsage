@@ -13,7 +13,7 @@ A local Node.js web dashboard and automated scraper designed to monitor bandwidt
   * **Amount Left (full speed):** Calculates remaining full-speed quota before 450 GB, current-month-only daily average (`Average used daily is X`), and the daily allowance required to stay under cap (or `Cap reached and exceeded` once breached).
   * **Month-End Forecast:** Projects month-end consumption strictly from current-month usage once at least **7 days** of the month have elapsed, warning `⚠️ Will exceed cap` if projected usage exceeds 450 GB.
 * **Interactive Multi-View Charts (Chart.js):**
-  * **Daily Profile:** Displays a rolling 30-day history (or from the start of logged data), highlighting current calendar month bars in **green** (`#16a34a`) and prior month bars in **blue** (`#2563eb`) against a 15 GB daily budget line.
+  * **Daily Profile:** Displays a rolling 30-day history (or from the start of logged data), highlighting current calendar month bars in **green** (`#16a34a`) and prior month bars in **blue** (`#2563eb`) against a 15 GB daily budget line, with matching legend entries for both colors.
   * **Weekly Summary:** Tracks the last 6 weeks against a 105 GB weekly FUP budget.
   * **Monthly Cycle:** Tracks the last 12 monthly billing cycles against the 450 GB ceiling.
 * **Graceful Shutdown:** Includes a **🛑 Close Application** button to stop the background server cleanly.

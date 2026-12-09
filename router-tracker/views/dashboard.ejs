@@ -415,6 +415,29 @@
           },
           plugins: {
             title: { display: true, text: title, font: { size: 16 } },
+            legend: {
+              onClick: (event, legendItem, legend) => {
+                const dataset = legend.chart.data.datasets[0];
+                // Custom multi-color legend entries are informational; don't toggle the dataset.
+                if (Array.isArray(dataset?.legendEntries)) return;
+                Chart.defaults.plugins.legend.onClick(event, legendItem, legend);
+              },
+              labels: {
+                generateLabels: (chart) => {
+                  const dataset = chart.data.datasets[0];
+                  if (Array.isArray(dataset?.legendEntries)) {
+                    return dataset.legendEntries.map(entry => ({
+                      text: entry.label,
+                      fillStyle: entry.color,
+                      strokeStyle: entry.color,
+                      lineWidth: 0,
+                      hidden: false
+                    }));
+                  }
+                  return Chart.defaults.plugins.legend.labels.generateLabels(chart);
+                }
+              }
+            },
             annotation: {
               annotations: {
                 thresholdLine: {
@@ -466,7 +489,11 @@
           label: 'Data Consumed Today (GB)',
           data: dataPoints,
           backgroundColor: dailyColors,
-          borderRadius: 4
+          borderRadius: 4,
+          legendEntries: [
+            { label: 'Current Month (GB)', color: '#16a34a' },
+            { label: 'Prior Months (GB)', color: '#2563eb' }
+          ]
         }], 'Actual Daily Increments', 15.0, 'Daily FUP Budget');
         
       } else if (type === 'weekly') {
