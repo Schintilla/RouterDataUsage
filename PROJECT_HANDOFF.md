@@ -7,6 +7,7 @@ A local Node.js/Express + EJS web application with Puppeteer automation for moni
 - **Post-FUP Throttle Policy:** `Throttled to 1 Mbps after 450 GB`
 - **Local Repository:** `C:\Users\cyber\source\repos\RouterDataUsage`
 - **Remote Repository:** [github.com/Schintilla/RouterDataUsage](https://github.com/Schintilla/RouterDataUsage)
+- **Session Continuity:** Launch OpenCode from the repo root. `AGENTS.md` plus the `instructions` entry in `opencode.json` auto-load this file, so resume from the markdown and git state rather than chat history.
 
 ---
 
