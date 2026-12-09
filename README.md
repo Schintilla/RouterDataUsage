@@ -1,28 +1,31 @@
-# ZTE G5TS Data Tracker
+# ZTE G5TS Data Tracker - Vodacom 5G
 
-A local Node.js web dashboard and automated scraper designed to monitor bandwidth consumption, track Fair Usage Policy (FUP) limits, and forecast month-end data usage for the **ZTE G5TS** router.
+A local Node.js web dashboard and automated scraper designed to monitor bandwidth consumption, check live throttle status, track Fair Usage Policy (FUP) limits, and forecast month-end data usage for the **ZTE G5TS** router on **Vodacom 5G** (50 Mbps subscribed line speed, 450 GB monthly FUP cap).
 
 ## Features
 
 * **Live Router Scraping:** Pulls real-time byte volume metrics directly from the ZTE G5TS router interface on demand.
 * **Strict Binary Calculation:** Converts raw router bytes using true binary units (`1024³` GiB/TiB) to accurately match ISP FUP quota measurements without decimal inflation.
-* **FUP Cap & Daily Budget Tracking:** 
-  * Monitors usage against a **450 GB** monthly soft cap.
-  * Calculates **Amount Remaining** and determines the exact daily GB allowance needed to stay within the cap for the rest of the calendar month.
-  * Displays an alert banner if the soft cap threshold is breached.
-* **Month-End Forecasting:** Projects end-of-month total consumption based on your rolling average daily usage and warns if the cap may be exceeded.
+* **Automatic Startup Throttle Check:** Runs a fast, headless 3-second check against [Fast.com](https://fast.com) on startup to verify whether the line is running normally (~50 Mbps) or throttled to 1 Mbps after exceeding 450 GB.
+* **Current-Month FUP & Daily Budget Tracking:**
+  * **Current Monthly Usage:** Displays total usage and notes the FUP rule (`Throttled to 1 Mbps after 450 GB`).
+  * **Current Speed (Quick Test):** Shows the startup Fast.com reading, links directly to `Fast.com`, displays `Subscribed Line Speed: 50 Mbps`, and includes a **🚀 Speed Test** shortcut to [Speedtest.net](https://speedtest.net).
+  * **Amount Left (full speed):** Calculates remaining full-speed quota before 450 GB, current-month-only daily average (`Average used daily is X`), and the daily allowance required to stay under cap (or `Cap reached and exceeded` once breached).
+  * **Forecasted Month-End:** Projects month-end consumption strictly from current-month usage once at least **7 days** of the month have elapsed, warning `⚠️ Will exceed cap` if projected usage exceeds 450 GB.
 * **Interactive Multi-View Charts (Chart.js):**
-  * **Daily Profile:** Displays a rolling 30-day history (or from the start of logged data), highlighting current calendar month bars in **green** and prior month bars in **blue** against a 15 GB daily budget line.
+  * **Daily Profile:** Displays a rolling 30-day history (or from the start of logged data), highlighting current calendar month bars in **green** (`#16a34a`) and prior month bars in **blue** (`#2563eb`) against a 15 GB daily budget line.
   * **Weekly Summary:** Tracks the last 6 weeks against a 105 GB weekly FUP budget.
   * **Monthly Cycle:** Tracks the last 12 monthly billing cycles against the 450 GB ceiling.
-* **Quick Utilities:** Includes a one-click **Speed Test** shortcut (`speedtest.net`) and a graceful **Close Application** shutdown hook.
+* **Graceful Shutdown:** Includes a **🛑 Close Application** button to stop the background server cleanly.
 
 ## Project Structure
 
 ```text
 router-tracker/
-├── server.js               # Express backend, API endpoints, scraper & data aggregation
+├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
 ├── launch.bat              # Windows batch launcher (clears stale Node processes & opens Chrome)
+├── PROJECT_HANDOFF.md      # Technical specification & regression guardrails for development
+├── README.md               # Setup, usage, and feature overview
 ├── views/
 │   └── dashboard.ejs       # Frontend UI, metric cards, and Chart.js visualizations
 └── public/
@@ -34,7 +37,7 @@ router-tracker/
 ## Prerequisites
 
 * [Node.js](https://nodejs.org) (v16 or higher recommended)
-* Google Chrome (for the automated Windows launcher)
+* Google Chrome (for the automated Windows launcher and Puppeteer headless checks)
 * Local network access to your **ZTE G5TS** router
 
 ## Installation & Setup
@@ -51,7 +54,7 @@ router-tracker/
    ```
 
 3. **Configure Router Credentials / IP:**
-   Ensure your router IP address and login credentials (if required by your scraper configuration in `server.js` or `.env`) match your local ZTE G5TS gateway settings.
+   Ensure your router IP address and login credentials in `server.js` (or `.env`) match your local ZTE G5TS gateway settings.
 
 ## Usage
 
@@ -70,7 +73,7 @@ Then open your browser and navigate to `http://localhost:3000`.
 ## Dashboard Controls
 
 * **🔄 Refresh Live Data:** Triggers an immediate scrape of the ZTE G5TS router and updates all cards and charts.
-* **🚀 Speed Test:** Opens [Speedtest by Ookla](https://speedtest.net) in a new tab to verify line speeds (e.g., 50 Mbps normal profile vs. 1 Mbps throttled FUP state).
+* **🚀 Speed Test:** Opens [Speedtest.net](https://speedtest.net) in a new tab for a full line speed check against the 50 Mbps subscribed plan.
 * **🛑 Close Application:** Safely shuts down the background Node.js server and closes the dashboard window.
 
 ## License
