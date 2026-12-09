@@ -5,6 +5,8 @@ A local Node.js/Express + EJS web application with Puppeteer automation for moni
 - **Subscribed Line Speed:** `50 Mbps`
 - **Monthly FUP Soft Cap:** `450 GB` (binary GiB, `1024³` bytes)
 - **Post-FUP Throttle Policy:** `Throttled to 1 Mbps after 450 GB`
+- **Local Repository:** `C:\Users\cyber\source\repos\RouterDataUsage`
+- **Remote Repository:** [github.com/Schintilla/RouterDataUsage](https://github.com/Schintilla/RouterDataUsage)
 
 ---
 
@@ -63,7 +65,7 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
    - `daysElapsed = Math.max(1, now.getDate())` — on Day 1 of the month, `avgDailyCurrentMonthGB` equals Day 1's exact usage.
    - `daysRemaining = Math.max(1, daysInMonth - now.getDate() + 1)`.
 3. **7-Day Minimum Forecast Gate:**
-   - When `daysElapsed < 7`, the **Forecasted Month-End** card displays `Pending...`, `Day X of 7 minimum required`, and `⏳ Forecast available from Day 7` with a slate (`#64748b`) left border.
+   - When `daysElapsed < 7`, the **Month-End Forecast** card displays `Pending...`, `Day X of 7 minimum required`, and `⏳ Forecast available from Day 7` with a slate (`#64748b`) left border.
    - From Day 7 onward (`daysElapsed >= 7`), computes `predictedCurrentMonthGB = avgDailyCurrentMonthGB * daysInMonth`.
 
 ---
@@ -91,12 +93,12 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
    - Large Value: `X.XX GB` (or `0.00 GB` when `<= 0`)
    - Subtext when `remainingDataGB > 0` (green border `#16a34a`):
      - Line 1: `Average used daily is <strong>X.XX GB</strong>`
-     - Line 2: `Average daily use to be less than <strong>Y.YY GB</strong>`
+     - Line 2: `Usage to be less than <strong>Y.YY GB</strong>`
    - Subtext when `remainingDataGB <= 0` (red border `#ef4444`):
      - Line 1: `Average used daily is <strong>X.XX GB</strong>`
      - Line 2: `<strong>Cap reached and exceeded</strong>`
 4. **Card 4 (`#forecastCard`):**
-   - Title: `Forecasted Month-End`
+   - Title: `Month-End Forecast`
    - Large Value: `Pending...` (Days 1–6) or `X.XX GB` (Day 7+)
    - Basis Line: `Based on X.XX GB/day over <daysInMonth> days`
    - Status Line: `⚠️ Will exceed cap` (red border `#ef4444` when `> 450 GB`) or `✅ On track to stay within cap` (green border `#16a34a`).
@@ -114,4 +116,4 @@ When editing `views/dashboard.ejs` or `server.js` in future sessions, preserve t
 2. **Card Alignment:** Keep the `Fast.com` link *below* `#currentSpeedDisplay` inside `#speedCard` so all four `.card-value` elements sit at the exact same vertical offset.
 3. **Array Indexing Safety:** Prefer `.at(index)` over bracket indexing (`arr[0]`) in pasted code snippets where markdown/clipboard stripping could drop brackets.
 4. **3-Second Speed Test Cap:** Keep the `#speed-value.succeeded` wait at `3000 ms` with `.catch(() => {})` fallback so startup speed checks never stall or return `"Unavailable"` when throttled at 1 Mbps.
-5. **Current-Month Math:** Do not revert `avgDailyCurrentMonthGB` or `Forecasted Month-End` back to raw cumulative router bytes without isolating the active month and enforcing the `daysElapsed >= 7` forecast rule.
+5. **Current-Month Math:** Do not revert `avgDailyCurrentMonthGB` or `Month-End Forecast` back to raw cumulative router bytes without isolating the active month and enforcing the `daysElapsed >= 7` forecast rule.

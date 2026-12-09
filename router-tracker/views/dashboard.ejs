@@ -231,7 +231,7 @@
       </div>
 
       <div id="forecastCard" class="card">
-        <div class="card-title">Forecasted Month-End</div>
+        <div class="card-title">Month-End Forecast</div>
         <div id="forecastDisplay" class="card-value">0.00 GB</div>
         <div id="forecastBasisText" class="card-status" style="margin-bottom: 0.25rem;">Calculating daily average...</div>
         <div id="forecastStatusText" class="card-status" style="font-weight: 600;">Analyzing bandwidth pacing...</div>
@@ -325,7 +325,7 @@
             document.getElementById('remainingDisplay').innerText = formatSize(remainingDataGB);
             document.getElementById('remainingStatusText').innerHTML =
               `Average used daily is <strong>${formatSize(avgDailyCurrentMonthGB)}</strong><br>` +
-              `Average daily use to be less than <strong>${formatSize(dailyAllowanceGB)}</strong>`;
+              `Usage to be less than <strong>${formatSize(dailyAllowanceGB)}</strong>`;
             remainingCard.style.borderLeftColor = "#16a34a";
           } else {
             document.getElementById('remainingDisplay').innerText = "0.00 GB";
