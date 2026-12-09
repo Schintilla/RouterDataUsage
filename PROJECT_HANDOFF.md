@@ -102,7 +102,7 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
    - Title: `Month-End Forecast`
    - Large Value: `Pending...` (Days 1–6) or `X.XX GB` (Day 7+)
    - Basis Line: `Based on X.XX GB/day over <daysInMonth> days`
-   - Status Line: `⚠️ Will exceed cap` (red border `#ef4444` when `> 450 GB`) or `✅ On track to stay within cap` (green border `#16a34a`).
+   - Status Line: `⚠️ Will exceed throttle cap` (red border `#ef4444` when `> 450 GB`) or `✅ On track to stay within cap` (green border `#16a34a`).
 
 ### Charts (`Chart.js` + `chartjs-plugin-annotation`)
 - **Daily Profile (`daily`):** Bars matching the active month (`dateLabel.endsWith('-' + currentMonthAbbr)`) render in **green (`#16a34a`)**; prior month bars render in **blue (`#2563eb`)**. The legend shows both series: `Current Month (GB)` in green and `Prior Month (GB)` in blue. Red threshold line at `15.0 GB` (`Daily FUP Budget`).

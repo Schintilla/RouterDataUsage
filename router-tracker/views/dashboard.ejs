@@ -352,7 +352,7 @@
               `Based on ${formatSize(avgDailyCurrentMonthGB)}/day over ${daysInMonth} days`;
 
             if (predictedCurrentMonthGB > allowanceLimitGB) {
-              document.getElementById('forecastStatusText').innerText = "⚠️ Will exceed cap";
+              document.getElementById('forecastStatusText').innerText = "⚠️ Will exceed throttle cap";
               forecastCard.style.borderLeftColor = "#ef4444";
             } else {
               document.getElementById('forecastStatusText').innerText = "✅ On track to stay within cap";
