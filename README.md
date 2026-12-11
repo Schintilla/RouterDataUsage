@@ -25,6 +25,8 @@ router-tracker/
 ├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
 ├── launch.bat              # Windows batch launcher (clears stale Node processes & opens Chrome)
 ├── login.env.example       # Credential template; copy to login.env (git-ignored)
+├── set-router-password.bat # Prompt for a new router password and restart the app
+├── set-router-password.ps1 # Secure-input helper used by the batch file
 ├── PROJECT_HANDOFF.md      # Technical specification & regression guardrails for development
 ├── README.md               # Setup, usage, and feature overview
 ├── views/
@@ -70,6 +72,16 @@ Double-click **`launch.bat`** (or create a desktop shortcut to it). The script w
 node server.js
 ```
 Then open your browser and navigate to `http://localhost:3000`.
+
+### Changing the Router Password
+
+The ZTE G5TS uses password-only login. If the password changes, the dashboard detects the rejected login and tells you to update it.
+
+1. Double-click `router-tracker/set-router-password.bat`.
+2. Enter the new password (input is masked).
+3. Choose whether to restart the tracker immediately.
+
+The batch file updates `ROUTER_PASSWORD` in `router-tracker/login.env` without touching the other settings. You can also edit `login.env` manually, then restart the app — the file is read once at startup.
 
 ## Dashboard Controls
 

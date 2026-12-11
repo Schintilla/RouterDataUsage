@@ -7,7 +7,7 @@ A local Node.js/Express + EJS web application with Puppeteer automation for moni
 - **Post-FUP Throttle Policy:** `Throttled to 1 Mbps after 450 GB`
 - **Local Repository:** `C:\Users\cyber\source\repos\RouterDataUsage`
 - **Remote Repository:** [github.com/Schintilla/RouterDataUsage](https://github.com/Schintilla/RouterDataUsage)
-- **Credentials:** `router-tracker/login.env` is local-only and git-ignored; `login.env.example` documents the required keys. Never commit real credentials or re-add `login.env` to git.
+- **Credentials:** `router-tracker/login.env` is local-only and git-ignored; `login.env.example` documents the required keys. Never commit real credentials or re-add `login.env` to git. Use `set-router-password.bat` to update the password locally (masked input) and optionally restart the app.
 - **Session Continuity:** Launch OpenCode from the repo root. `AGENTS.md` plus the `instructions` entry in `opencode.json` auto-load this file, so resume from the markdown and git state rather than chat history.
 
 ---
@@ -41,7 +41,11 @@ Returns aggregated usage JSON consumed by `fetchData()` in `views/dashboard.ejs`
 - `predictionGB`: Number — backend fallback projection.
 
 ### `GET /api/scrape-now`
-Triggers Puppeteer to log into the ZTE G5TS router interface, scrape current cumulative bytes, append/update the CSV log, and return `{ success: Boolean, message?: String }`.
+Triggers Puppeteer to log into the ZTE G5TS router interface, scrape current cumulative bytes, append/update the CSV log, and return `{ success: Boolean, message?: String, code?: String }`.
+- On success: `{ success: true, message: "Scrape successful!", data }`.
+- On failure: `{ success: false, code, message }` with HTTP `401` for `auth_failed`, `500` for `config_missing`, otherwise `502`.
+- Error codes: `auth_failed` (password rejected — login form still visible after submit), `unreachable` (router not reachable), `parse_failed` (logged in but the Data Usage link/value was not found), `config_missing` (`ROUTER_PASSWORD` unset), `unknown`.
+- The dashboard converts `auth_failed` into an actionable alert pointing at `router-tracker/login.env` and `set-router-password.bat`.
 
 ### `GET /api/speedtest`
 Headless Puppeteer check against `https://fast.com` designed strictly as a **fast throttle indicator** (1 Mbps vs. unthrottled):

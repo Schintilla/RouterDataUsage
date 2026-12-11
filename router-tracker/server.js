@@ -260,10 +260,14 @@ app.get('/api/usage', (req, res) => {
 });
 
 const job = new cron.CronJob('55 23 * * *', async () => {
-  const data = await scrapeRouterData();
-  if (data && data.total > 0) {
-    const todayStr = new Date().toISOString().split('T')[0];
-    csvEngine.saveEntry(todayStr, data.total);
+  try {
+    const data = await scrapeRouterData();
+    if (data && data.total > 0) {
+      const todayStr = new Date().toISOString().split('T')[0];
+      csvEngine.saveEntry(todayStr, data.total);
+    }
+  } catch (err) {
+    console.error(`❌ Scheduled scrape failed [${err.code || 'unknown'}]: ${err.message}`);
   }
 });
 job.start();
@@ -271,13 +275,23 @@ job.start();
 app.get('/', (req, res) => { res.render('dashboard'); });
 
 app.get('/api/scrape-now', async (req, res) => {
-  const data = await scrapeRouterData();
-  if (data && data.total > 0) {
+  try {
+    const data = await scrapeRouterData();
+    if (!data || !(data.total > 0)) {
+      throw new Error('Scrape returned no usage data.');
+    }
     const todayStr = new Date().toISOString().split('T')[0];
     csvEngine.saveEntry(todayStr, data.total);
     return res.json({ success: true, message: "Scrape successful!", data });
+  } catch (err) {
+    const code = err.code || 'scrape_failed';
+    const status = code === 'auth_failed' ? 401 : code === 'config_missing' ? 500 : 502;
+    return res.status(status).json({
+      success: false,
+      code,
+      message: err.message || "Scrape routine failed."
+    });
   }
-  res.status(500).json({ success: false, message: "Scrape routine failed." });
 });
 
 app.post('/api/shutdown', (req, res) => {

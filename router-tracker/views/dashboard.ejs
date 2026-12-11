@@ -375,8 +375,17 @@
       try {
         const response = await fetch('/api/scrape-now');
         const result = await response.json();
-        if (result.success) await fetchData();
-        else alert("Scraping failed: " + result.message);
+        if (result.success) {
+          await fetchData();
+        } else if (result.code === 'auth_failed') {
+          alert(
+            "Router password rejected.\n\n" +
+            "Update ROUTER_PASSWORD in router-tracker\\login.env (or run router-tracker\\set-router-password.bat), " +
+            "then restart the tracker and try again."
+          );
+        } else {
+          alert("Scraping failed: " + (result.message || "Unknown error"));
+        }
       } catch (err) {
         alert("Could not reach backend scraper server.");
       } finally {
