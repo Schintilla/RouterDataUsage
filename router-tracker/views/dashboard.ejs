@@ -349,7 +349,7 @@
             const predictedCurrentMonthGB = avgDailyCurrentMonthGB * daysInMonth;
             document.getElementById('forecastDisplay').innerText = formatSize(predictedCurrentMonthGB);
             document.getElementById('forecastBasisText').innerText =
-              `Based on ${formatSize(avgDailyCurrentMonthGB)}/day over ${daysInMonth} days`;
+              `Based on ${formatSize(avgDailyCurrentMonthGB)}/day over ${daysElapsed} days`;
 
             if (predictedCurrentMonthGB > allowanceLimitGB) {
               document.getElementById('forecastStatusText').innerText = "⚠️ Will exceed throttle cap";

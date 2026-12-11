@@ -101,7 +101,7 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
 4. **Card 4 (`#forecastCard`):**
    - Title: `Month-End Forecast`
    - Large Value: `Pending...` (Days 1–6) or `X.XX GB` (Day 7+)
-   - Basis Line: `Based on X.XX GB/day over <daysInMonth> days`
+   - Basis Line: `Based on X.XX GB/day over <daysElapsed> days`
    - Status Line: `⚠️ Will exceed throttle cap` (red border `#ef4444` when `> 450 GB`) or `✅ On track to stay within cap` (green border `#16a34a`).
 
 ### Charts (`Chart.js` + `chartjs-plugin-annotation`)
