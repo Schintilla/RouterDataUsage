@@ -24,6 +24,7 @@ A local Node.js web dashboard and automated scraper designed to monitor bandwidt
 router-tracker/
 ├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
 ├── launch.bat              # Windows batch launcher (clears stale Node processes & opens Chrome)
+├── login.env.example       # Credential template; copy to login.env (git-ignored)
 ├── PROJECT_HANDOFF.md      # Technical specification & regression guardrails for development
 ├── README.md               # Setup, usage, and feature overview
 ├── views/
@@ -54,7 +55,7 @@ router-tracker/
    ```
 
 3. **Configure Router Credentials / IP:**
-   Ensure your router IP address and login credentials in `server.js` (or `.env`) match your local ZTE G5TS gateway settings.
+   Copy `router-tracker/login.env.example` to `router-tracker/login.env`, then set `ROUTER_IP` and `ROUTER_PASSWORD` for your local ZTE G5TS gateway. `login.env` is git-ignored — never commit real credentials.
 
 ## Usage
 

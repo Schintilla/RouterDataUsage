@@ -5,7 +5,14 @@ const csvEngine = require('./csvEngine');
 const scrapeRouterData = require('./scraper');
 const puppeteer = require('puppeteer');
 
-require('dotenv').config({ path: './login.env' });
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, 'login.env') });
+
+if (!process.env.ROUTER_PASSWORD) {
+  console.warn(
+    "⚠️ ROUTER_PASSWORD is not set. Copy login.env.example to login.env before scraping."
+  );
+}
 
 const app = express();
 app.use(cors());

@@ -1,10 +1,19 @@
-require('dotenv').config({ path: './login.env' });
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, 'login.env') });
 const puppeteer = require('puppeteer');
 
 // Optimized helper function for quick safety buffers
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 async function scrapeRouterData() {
+  if (!process.env.ROUTER_PASSWORD) {
+    console.error(
+      "❌ ROUTER_PASSWORD is not set. Copy login.env.example to login.env " +
+      "and fill in your router credentials."
+    );
+    return null;
+  }
+
   const browser = await puppeteer.launch({ 
     headless: "new", // Run cleanly in the background without popping up windows
     args: [
