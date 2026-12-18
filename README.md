@@ -1,6 +1,6 @@
 # ZTE G5TS Data Tracker - Vodacom 5G
 
-A local Node.js web dashboard and automated scraper designed to monitor bandwidth consumption, check live throttle status, track Fair Usage Policy (FUP) limits, and forecast month-end data usage for the **ZTE G5TS** router on **Vodacom 5G**. Defaults to a 50 Mbps line and a 450 GB monthly FUP cap; both are configurable for other subscriptions.
+A local Node.js web dashboard and automated scraper designed to monitor bandwidth consumption, check live throttle status, track Fair Usage Policy (FUP) limits, and forecast month-end data usage for the **ZTE G5TS** router on **Vodacom 5G**. Defaults to a 50 Mbps line and a 450 GB monthly FUP cap; the line speed, cap and throttle speed are configurable for other subscriptions.
 
 ## Features
 
@@ -26,6 +26,10 @@ A local Node.js web dashboard and automated scraper designed to monitor bandwidt
 
 ```text
 Data Usage.bat              # Windows one-click launcher (run from the repo root)
+docs/
+└── dashboard-screenshot.png # Screenshot shown in the Dashboard Preview section
+PROJECT_HANDOFF.md          # Technical specification & regression guardrails for development
+README.md                   # Setup, usage, and feature overview
 router-tracker/
 ├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
 ├── csvEngine.js            # Reads/writes the usage CSV used by the charts
@@ -34,8 +38,6 @@ router-tracker/
 ├── login.env.example       # Credential template; copy to login.env (git-ignored)
 ├── set-router-password.bat # Prompt for a new router password and restart the app
 ├── set-router-password.ps1 # Secure-input helper used by the batch file
-├── PROJECT_HANDOFF.md      # Technical specification & regression guardrails for development
-├── README.md               # Setup, usage, and feature overview
 ├── views/
 │   └── dashboard.ejs       # Frontend UI, metric cards, and Chart.js visualizations
 └── public/
