@@ -210,7 +210,7 @@
         <div class="card-title">Current Monthly Usage</div>
         <div id="actualTotalDisplay" class="card-value">0.00 GB</div>
         <div id="lastUpdatedDisplay" class="card-status">Loading latest parameters...</div>
-        <div class="card-status" style="margin-top: 0.25rem;">Throttled to 1 Mbps after 450 GB</div>
+        <div class="card-status" style="margin-top: 0.25rem;">Throttled to <%= throttleSpeedMbps %> Mbps after <%= fupCapGB %> GB</div>
       </div>
 
       <div id="speedCard" class="card">
@@ -219,14 +219,14 @@
         <div class="card-status">
           <a href="https://fast.com" target="_blank" rel="noopener noreferrer">Fast.com</a>
         </div>
-        <div class="card-status" style="margin-top: 0.25rem;">Subscribed Line Speed: <strong>50 Mbps</strong></div>
+        <div class="card-status" style="margin-top: 0.25rem;">Subscribed Line Speed: <strong><%= lineSpeedMbps %> Mbps</strong></div>
         <button class="btn-success btn-sm" onclick="window.open('https://speedtest.net', '_blank')">🚀 Speed Test</button>
       </div>
 
 
       <div id="remainingCard" class="card">
         <div class="card-title">Amount Left (full speed)</div>
-        <div id="remainingDisplay" class="card-value">450.00 GB</div>
+        <div id="remainingDisplay" class="card-value"><%= fupCapGB.toFixed(2) %> GB</div>
         <div id="remainingStatusText" class="card-status">Calculating daily budget...</div>
       </div>
 
@@ -315,7 +315,7 @@
           const avgDailyCurrentMonthGB = currentMonthUsageGB / daysElapsed;
 
           // --- 1. AMOUNT REMAINING & DAILY AVERAGES ---
-          const allowanceLimitGB = 450;
+          const allowanceLimitGB = <%= fupCapGB %>;
           const remainingDataGB = allowanceLimitGB - currentMonthUsageGB;
           const remainingCard = document.getElementById('remainingCard');
 
@@ -480,7 +480,7 @@
 
     function renderView(type) {
       if (!processedData || !processedData.daily || processedData.daily.length === 0) {
-        renderChart([], [], 'No logged history. Click Refresh above!', 15, 'Daily Average Limit');
+        renderChart([], [], 'No logged history. Click Refresh above!', <%= dailyBudgetGB %>, 'Daily Average Limit');
         return;
       }
 
@@ -503,7 +503,7 @@
             { label: 'Current Month (GB)', color: '#16a34a' },
             { label: 'Prior Month (GB)', color: '#2563eb' }
           ]
-        }], 'Actual Daily Increments', 15.0, 'Daily FUP Budget');
+        }], 'Actual Daily Increments', <%= dailyBudgetGB %>, 'Daily FUP Budget');
         
       } else if (type === 'weekly') {
         const labels = processedData.weekly.map(item => item.label);
@@ -514,7 +514,7 @@
           data: dataPoints,
           backgroundColor: '#16a34a',
           borderRadius: 4
-        }], 'Actual Weekly Increments', 105.0, 'Weekly FUP Budget');
+        }], 'Actual Weekly Increments', <%= weeklyBudgetGB %>, 'Weekly FUP Budget');
         
       } else if (type === 'monthly') {
         const labels = processedData.monthly.map(item => item.label);
@@ -525,7 +525,7 @@
           data: dataPoints,
           backgroundColor: '#7c3aed',
           borderRadius: 4
-        }], 'Monthly Billing Cycle Totals', 450.0, 'Monthly FUP Ceiling');
+        }], 'Monthly Billing Cycle Totals', <%= fupCapGB %>, 'Monthly FUP Ceiling');
       }
     }
 

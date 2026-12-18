@@ -1,21 +1,21 @@
 # ZTE G5TS Data Tracker - Vodacom 5G
 
-A local Node.js web dashboard and automated scraper designed to monitor bandwidth consumption, check live throttle status, track Fair Usage Policy (FUP) limits, and forecast month-end data usage for the **ZTE G5TS** router on **Vodacom 5G** (50 Mbps subscribed line speed, 450 GB monthly FUP cap).
+A local Node.js web dashboard and automated scraper designed to monitor bandwidth consumption, check live throttle status, track Fair Usage Policy (FUP) limits, and forecast month-end data usage for the **ZTE G5TS** router on **Vodacom 5G**. Defaults to a 50 Mbps line and a 450 GB monthly FUP cap; both are configurable for other subscriptions.
 
 ## Features
 
 * **Live Router Scraping:** Pulls real-time byte volume metrics directly from the ZTE G5TS router interface on demand.
 * **Strict Binary Calculation:** Converts raw router bytes using true binary units (`1024³` GiB/TiB) to accurately match ISP FUP quota measurements without decimal inflation.
-* **Automatic Startup Throttle Check:** Runs a fast, headless 3-second check against [Fast.com](https://fast.com) on startup to verify whether the line is running normally (~50 Mbps) or throttled to 1 Mbps after exceeding 450 GB.
+* **Automatic Startup Throttle Check:** Runs a fast, headless 3-second check against [Fast.com](https://fast.com) on startup to verify whether the line is running normally (~50 Mbps by default) or throttled to 1 Mbps after exceeding the configured cap.
 * **Current-Month FUP & Daily Budget Tracking:**
-  * **Current Monthly Usage:** Displays total usage and notes the FUP rule (`Throttled to 1 Mbps after 450 GB`).
-  * **Current Speed (Quick Test):** Shows the startup Fast.com reading, links directly to `Fast.com`, displays `Subscribed Line Speed: 50 Mbps`, and includes a **🚀 Speed Test** shortcut to [Speedtest.net](https://speedtest.net).
-  * **Amount Left (full speed):** Calculates remaining full-speed quota before 450 GB, current-month-only daily average (`Average used daily is X`), and the daily allowance required to stay under cap (or `Cap reached and exceeded` once breached).
-  * **Month-End Forecast:** Projects month-end consumption strictly from current-month usage once at least **7 days** of the month have elapsed, warning `⚠️ Will exceed throttle cap` if projected usage exceeds 450 GB.
+  * **Current Monthly Usage:** Displays total usage and notes the configured FUP rule (`Throttled to 1 Mbps after 450 GB` by default).
+  * **Current Speed (Quick Test):** Shows the startup Fast.com reading, links directly to `Fast.com`, displays the configured `Subscribed Line Speed` (`50 Mbps` by default), and includes a **🚀 Speed Test** shortcut to [Speedtest.net](https://speedtest.net).
+  * **Amount Left (full speed):** Calculates remaining full-speed quota before the configured cap (450 GB by default), current-month-only daily average (`Average used daily is X`), and the daily allowance required to stay under cap (or `Cap reached and exceeded` once breached).
+  * **Month-End Forecast:** Projects month-end consumption strictly from current-month usage once at least **7 days** of the month have elapsed, warning `⚠️ Will exceed throttle cap` if projected usage exceeds the configured cap.
 * **Interactive Multi-View Charts (Chart.js):**
-  * **Daily Profile:** Displays a rolling 30-day history (or from the start of logged data), highlighting current calendar month bars in **green** (`#16a34a`) and prior month bars in **blue** (`#2563eb`) against a 15 GB daily budget line, with matching legend entries for both colors.
-  * **Weekly Summary:** Tracks the last 6 weeks against a 105 GB weekly FUP budget.
-  * **Monthly Cycle:** Tracks the last 12 monthly billing cycles against the 450 GB ceiling.
+  * **Daily Profile:** Displays a rolling 30-day history (or from the start of logged data), highlighting current calendar month bars in **green** (`#16a34a`) and prior month bars in **blue** (`#2563eb`) against a daily budget line (cap ÷ 30; 15 GB by default), with matching legend entries for both colors.
+  * **Weekly Summary:** Tracks the last 6 weeks against a weekly FUP budget (cap × 7 ÷ 30; 105 GB by default).
+  * **Monthly Cycle:** Tracks the last 12 monthly billing cycles against the configured monthly cap (450 GB by default).
 * **Graceful Shutdown:** Includes a **🛑 Close Application** button to stop the background server cleanly.
 
 ## Dashboard Preview
@@ -30,6 +30,7 @@ router-tracker/
 ├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
 ├── csvEngine.js            # Reads/writes the usage CSV used by the charts
 ├── usage_history.csv       # Local usage log (git-ignored; auto-created with headers)
+├── subscription.env        # Configurable line speed, FUP cap and throttle speed (committed defaults)
 ├── login.env.example       # Credential template; copy to login.env (git-ignored)
 ├── set-router-password.bat # Prompt for a new router password and restart the app
 ├── set-router-password.ps1 # Secure-input helper used by the batch file
@@ -87,6 +88,22 @@ node server.js
 ```
 Then open your browser and navigate to `http://localhost:3000`.
 
+### Customising Line Speed and FUP Cap
+
+The app ships with a 50 Mbps line, a 450 GB monthly cap and a 1 Mbps post-FUP throttle, but all three are configurable. Edit `router-tracker/subscription.env`:
+
+```env
+LINE_SPEED_MBPS=50
+FUP_CAP_GB=450
+THROTTLE_SPEED_MBPS=1
+```
+
+* `LINE_SPEED_MBPS` — subscribed speed shown on the speed card.
+* `FUP_CAP_GB` — monthly soft cap in binary GB (`1024³` bytes). Drives the remaining-quota card, the forecast comparison, and the monthly chart threshold.
+* `THROTTLE_SPEED_MBPS` — post-FUP speed shown on the usage card.
+
+The daily (cap ÷ 30) and weekly (cap × 7 ÷ 30) chart thresholds are derived from `FUP_CAP_GB` automatically. Restart the app after editing. Real environment variables take precedence over the file if you prefer to set them externally.
+
 ### Changing the Router Password
 
 The ZTE G5TS uses password-only login. If the password changes, the dashboard detects the rejected login and tells you to update it.
@@ -107,7 +124,7 @@ The batch file updates `ROUTER_PASSWORD` in `router-tracker/login.env` without t
 ## Dashboard Controls
 
 * **🔄 Refresh Live Data:** Triggers an immediate scrape of the ZTE G5TS router and updates all cards and charts.
-* **🚀 Speed Test:** Opens [Speedtest.net](https://speedtest.net) in a new tab for a full line speed check against the 50 Mbps subscribed plan.
+* **🚀 Speed Test:** Opens [Speedtest.net](https://speedtest.net) in a new tab for a full line speed check against your configured line speed (50 Mbps by default).
 * **🛑 Close Application:** Safely shuts down the background Node.js server and closes the dashboard window.
 
 ## License

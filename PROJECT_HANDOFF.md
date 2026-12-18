@@ -2,9 +2,9 @@
 
 ## 1. System Overview & Purpose
 A local Node.js/Express + EJS web application with Puppeteer automation for monitoring **Vodacom 5G** data usage on a **ZTE G5TS** router.
-- **Subscribed Line Speed:** `50 Mbps`
-- **Monthly FUP Soft Cap:** `450 GB` (binary GiB, `1024³` bytes)
-- **Post-FUP Throttle Policy:** `Throttled to 1 Mbps after 450 GB`
+- **Subscribed Line Speed:** `50 Mbps` by default (`LINE_SPEED_MBPS` in `router-tracker/subscription.env`)
+- **Monthly FUP Soft Cap:** `450 GB` by default (`FUP_CAP_GB`; binary GiB, `1024³` bytes)
+- **Post-FUP Throttle Policy:** `Throttled to 1 Mbps after the cap` by default (`THROTTLE_SPEED_MBPS`). Daily/weekly chart thresholds are derived from the cap as `FUP_CAP_GB / 30` and `FUP_CAP_GB * 7 / 30`; override any value in `subscription.env` or via real environment variables, then restart.
 - **Local Repository:** `C:\Users\cyber\source\repos\RouterDataUsage`
 - **Remote Repository:** [github.com/Schintilla/RouterDataUsage](https://github.com/Schintilla/RouterDataUsage)
 - **Credentials:** `router-tracker/login.env` is local-only and git-ignored; `login.env.example` documents the required keys. Never commit real credentials or re-add `login.env` to git. Use `set-router-password.bat` to update the password locally (masked input) and optionally restart the app.
@@ -19,6 +19,7 @@ router-tracker/
 ├── server.js               # Express server, ZTE router scraper, /api/speedtest, CSV aggregation
 ├── csvEngine.js            # Reads/writes router-tracker/usage_history.csv (chart history)
 ├── usage_history.csv       # Local usage log (git-ignored; auto-created with headers)
+├── subscription.env        # Configurable line speed, FUP cap and throttle speed (committed defaults)
 ├── views/
 │   └── dashboard.ejs       # Single-page EJS frontend (CSS, 4 summary cards, Chart.js bar charts)
 └── public/
@@ -89,12 +90,12 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
    - Title: `Current Monthly Usage`
    - Large Value: `X.XX GB`
    - Subtext 1: `Last updated: <date>`
-   - Subtext 2: `Throttled to 1 Mbps after 450 GB`
+   - Subtext 2: `Throttled to <THROTTLE_SPEED_MBPS> Mbps after <FUP_CAP_GB> GB` (defaults `1` / `450`)
 2. **Card 2 (`#speedCard`):**
    - Title: `Current Speed (Quick Test)`
    - Large Value: `Testing...` -> `<X> Mbps` (populated automatically on load via `runStartupSpeedTest()`)
    - Subtext 1 (placed **below** large value so all 4 large numbers align): `<a href="https://fast.com" target="_blank">Fast.com</a>`
-   - Subtext 2: `Subscribed Line Speed: <strong>50 Mbps</strong>`
+   - Subtext 2: `Subscribed Line Speed: <strong><LINE_SPEED_MBPS> Mbps</strong>` (default `50`)
    - Action Button: `🚀 Speed Test` (opens `https://speedtest.net` in a new tab)
 3. **Card 3 (`#remainingCard`):**
    - Title: `Amount Left (full speed)`
@@ -109,12 +110,12 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
    - Title: `Month-End Forecast`
    - Large Value: `Pending...` (Days 1–6) or `X.XX GB` (Day 7+)
    - Basis Line: `Based on X.XX GB/day over <daysElapsed> days`
-   - Status Line: `⚠️ Will exceed throttle cap` (red border `#ef4444` when `> 450 GB`) or `✅ On track to stay within cap` (green border `#16a34a`).
+   - Status Line: `⚠️ Will exceed throttle cap` (red border `#ef4444` when `> FUP_CAP_GB`, default `450 GB`) or `✅ On track to stay within cap` (green border `#16a34a`).
 
 ### Charts (`Chart.js` + `chartjs-plugin-annotation`)
-- **Daily Profile (`daily`):** Bars matching the active month (`dateLabel.endsWith('-' + currentMonthAbbr)`) render in **green (`#16a34a`)**; prior month bars render in **blue (`#2563eb`)**. The legend shows both series: `Current Month (GB)` in green and `Prior Month (GB)` in blue. Red threshold line at `15.0 GB` (`Daily FUP Budget`).
-- **Weekly Summary (`weekly`):** Green bars (`#16a34a`), red threshold line at `105.0 GB` (`Weekly FUP Budget`).
-- **Monthly Cycle (`monthly`):** Purple bars (`#7c3aed`), red threshold line at `450.0 GB` (`Monthly FUP Ceiling`).
+- **Daily Profile (`daily`):** Bars matching the active month (`dateLabel.endsWith('-' + currentMonthAbbr)`) render in **green (`#16a34a`)**; prior month bars render in **blue (`#2563eb`)**. The legend shows both series: `Current Month (GB)` in green and `Prior Month (GB)` in blue. Red threshold line at `FUP_CAP_GB / 30` (`Daily FUP Budget`; `15.0 GB` by default).
+- **Weekly Summary (`weekly`):** Green bars (`#16a34a`), red threshold line at `FUP_CAP_GB * 7 / 30` (`Weekly FUP Budget`; `105.0 GB` by default).
+- **Monthly Cycle (`monthly`):** Purple bars (`#7c3aed`), red threshold line at `FUP_CAP_GB` (`Monthly FUP Ceiling`; `450.0 GB` by default).
 
 ---
 
@@ -125,6 +126,7 @@ When editing `views/dashboard.ejs` or `server.js` in future sessions, preserve t
 3. **Array Indexing Safety:** Prefer `.at(index)` over bracket indexing (`arr[0]`) in pasted code snippets where markdown/clipboard stripping could drop brackets.
 4. **3-Second Speed Test Cap:** Keep the `#speed-value.succeeded` wait at `3000 ms` with `.catch(() => {})` fallback so startup speed checks never stall or return `"Unavailable"` when throttled at 1 Mbps.
 5. **Current-Month Math:** Do not revert `avgDailyCurrentMonthGB` or `Month-End Forecast` back to raw cumulative router bytes without isolating the active month and enforcing the `daysElapsed >= 7` forecast rule.
+6. **Config-Driven Limits:** Keep line speed, FUP cap and throttle speed sourced from `subscription.env` via `server.js` locals; never hardcode `50`, `450`, `15.0` or `105.0` back into `dashboard.ejs`. Daily/weekly chart thresholds must stay derived from `FUP_CAP_GB`.
 
 ---
 

@@ -6,6 +6,8 @@ const scrapeRouterData = require('./scraper');
 const puppeteer = require('puppeteer');
 
 const path = require('path');
+// Committed defaults first; local secrets in login.env (and real env vars) can override them.
+require('dotenv').config({ path: path.join(__dirname, 'subscription.env') });
 require('dotenv').config({ path: path.join(__dirname, 'login.env') });
 
 if (!process.env.ROUTER_PASSWORD) {
@@ -13,6 +15,17 @@ if (!process.env.ROUTER_PASSWORD) {
     "⚠️ ROUTER_PASSWORD is not set. Copy login.env.example to login.env before scraping."
   );
 }
+
+function positiveNumber(value, fallback) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+const LINE_SPEED_MBPS = positiveNumber(process.env.LINE_SPEED_MBPS, 50);
+const FUP_CAP_GB = positiveNumber(process.env.FUP_CAP_GB, 450);
+const THROTTLE_SPEED_MBPS = positiveNumber(process.env.THROTTLE_SPEED_MBPS, 1);
+const DAILY_BUDGET_GB = Math.round((FUP_CAP_GB / 30) * 100) / 100;
+const WEEKLY_BUDGET_GB = Math.round((FUP_CAP_GB * 7 / 30) * 100) / 100;
 
 const app = express();
 app.use(cors());
@@ -272,7 +285,15 @@ const job = new cron.CronJob('55 23 * * *', async () => {
 });
 job.start();
 
-app.get('/', (req, res) => { res.render('dashboard'); });
+app.get('/', (req, res) => {
+  res.render('dashboard', {
+    lineSpeedMbps: LINE_SPEED_MBPS,
+    fupCapGB: FUP_CAP_GB,
+    throttleSpeedMbps: THROTTLE_SPEED_MBPS,
+    dailyBudgetGB: DAILY_BUDGET_GB,
+    weeklyBudgetGB: WEEKLY_BUDGET_GB
+  });
+});
 
 app.get('/api/scrape-now', async (req, res) => {
   try {
