@@ -23,6 +23,8 @@ A local Node.js web dashboard and automated scraper designed to monitor bandwidt
 ```text
 router-tracker/
 ├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
+├── csvEngine.js            # Reads/writes the usage CSV used by the charts
+├── usage_history.csv       # Usage log saved next to the app (committed in this repo)
 ├── launch.bat              # Windows batch launcher (clears stale Node processes & opens Chrome)
 ├── login.env.example       # Credential template; copy to login.env (git-ignored)
 ├── set-router-password.bat # Prompt for a new router password and restart the app
@@ -43,32 +45,42 @@ router-tracker/
 * Google Chrome (for the automated Windows launcher and Puppeteer headless checks)
 * Local network access to your **ZTE G5TS** router
 
-## Installation & Setup
+## Installation & Setup (Windows — same ZTE G5TS router)
+
+This repository is preconfigured for a **password-only ZTE G5TS** login on your local network. (Support for other routers is planned — see Section 7 of `PROJECT_HANDOFF.md`.)
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
-   cd zte-g5ts-data-tracker
+   git clone https://github.com/Schintilla/RouterDataUsage.git
+   cd RouterDataUsage
    ```
 
-2. **Install dependencies:**
+2. **Install dependencies** (`package.json` lives inside `router-tracker`):
    ```bash
+   cd router-tracker
    npm install
+   cd ..
    ```
 
-3. **Configure Router Credentials / IP:**
-   Copy `router-tracker/login.env.example` to `router-tracker/login.env`, then set `ROUTER_IP` and `ROUTER_PASSWORD` for your local ZTE G5TS gateway. `login.env` is git-ignored — never commit real credentials.
+3. **Configure your router credentials:**
+   ```powershell
+   Copy-Item router-tracker\login.env.example router-tracker\login.env
+   ```
+   Edit `router-tracker\login.env` and set `ROUTER_IP` (the ZTE gateway address, usually `192.168.0.1`) and `ROUTER_PASSWORD`. `login.env` is git-ignored, so your password stays on your PC. Use `router-tracker\set-router-password.bat` later if the password changes.
+
+4. **Check the CSV history** (see "Where Usage Data Is Saved" below) before first launch if you want to start with your own data rather than the history included in the repo.
 
 ## Usage
 
 ### Option 1: Windows One-Click Launcher
-Double-click **`launch.bat`** (or create a desktop shortcut to it). The script will:
+From the repository root, double-click **`Data Usage.bat`** (or create a desktop shortcut to it). From inside `router-tracker`, double-click **`launch.bat`** instead. The script will:
 1. Terminate any lingering background `node.exe` processes to prevent port conflicts.
 2. Start `server.js` silently in the background.
 3. Open `http://localhost:3000` in a maximized Google Chrome tab.
 
 ### Option 2: Manual Terminal Start
 ```bash
+cd router-tracker
 node server.js
 ```
 Then open your browser and navigate to `http://localhost:3000`.
@@ -82,6 +94,13 @@ The ZTE G5TS uses password-only login. If the password changes, the dashboard de
 3. Choose whether to restart the tracker immediately.
 
 The batch file updates `ROUTER_PASSWORD` in `router-tracker/login.env` without touching the other settings. You can also edit `login.env` manually, then restart the app — the file is read once at startup.
+
+## Where Usage Data Is Saved
+
+* Live scrapes append/update **`router-tracker/usage_history.csv`**. The path is resolved next to `csvEngine.js`, so it works no matter which directory you launch from.
+* Columns: `date`, `bytes_downloaded`, `bytes_uploaded`, `total_bytes`, `week_num`, `month_num`. The daily, weekly and monthly charts are built from this file.
+* This CSV is currently committed in the repository. If you want a clean history for your own line, delete or rename it locally before the first launch — the app recreates it with headers automatically. Keep the file to retain chart history, and don't edit it while the server is running.
+* You can open the CSV in Excel for a spreadsheet view of the logged data.
 
 ## Dashboard Controls
 

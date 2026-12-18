@@ -16,6 +16,8 @@ A local Node.js/Express + EJS web application with Puppeteer automation for moni
 ```text
 router-tracker/
 ├── server.js               # Express server, ZTE router scraper, /api/speedtest, CSV aggregation
+├── csvEngine.js            # Reads/writes router-tracker/usage_history.csv (chart history)
+├── usage_history.csv       # Committed usage log; remove locally to start fresh
 ├── launch.bat              # Kills stale node.exe, starts server.js hidden, opens Chrome
 ├── views/
 │   └── dashboard.ejs       # Single-page EJS frontend (CSS, 4 summary cards, Chart.js bar charts)
