@@ -15,6 +15,9 @@ A local Node.js/Express + EJS web application with Puppeteer automation for moni
 ## 2. Architecture & File Map
 ```text
 Data Usage.bat              # Windows one-click launcher (run from the repo root)
+README.md                   # Setup, usage and feature overview
+CHANGELOG.md                # Release history
+LICENSE                     # MIT license
 router-tracker/
 ├── server.js               # Express server, ZTE router scraper, /api/speedtest, CSV aggregation
 ├── csvEngine.js            # Reads/writes router-tracker/usage_history.csv (chart history)

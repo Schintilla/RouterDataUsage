@@ -30,6 +30,7 @@ docs/
 └── dashboard-screenshot.png # Screenshot shown in the Dashboard Preview section
 PROJECT_HANDOFF.md          # Technical specification & regression guardrails for development
 README.md                   # Setup, usage, and feature overview
+CHANGELOG.md                # Release history
 LICENSE                     # MIT license
 router-tracker/
 ├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
@@ -129,6 +130,10 @@ The batch file updates `ROUTER_PASSWORD` in `router-tracker/login.env` without t
 * **🔄 Refresh Live Data:** Triggers an immediate scrape of the ZTE G5TS router and updates all cards and charts.
 * **🚀 Speed Test:** Opens [Speedtest.net](https://speedtest.net) in a new tab for a full line speed check against your configured line speed (50 Mbps by default).
 * **🛑 Close Application:** Safely shuts down the background Node.js server and closes the dashboard window.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 ## License
 
