@@ -30,6 +30,7 @@ docs/
 └── dashboard-screenshot.png # Screenshot shown in the Dashboard Preview section
 PROJECT_HANDOFF.md          # Technical specification & regression guardrails for development
 README.md                   # Setup, usage, and feature overview
+LICENSE                     # MIT license
 router-tracker/
 ├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
 ├── csvEngine.js            # Reads/writes the usage CSV used by the charts
