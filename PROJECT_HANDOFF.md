@@ -123,3 +123,50 @@ When editing `views/dashboard.ejs` or `server.js` in future sessions, preserve t
 3. **Array Indexing Safety:** Prefer `.at(index)` over bracket indexing (`arr[0]`) in pasted code snippets where markdown/clipboard stripping could drop brackets.
 4. **3-Second Speed Test Cap:** Keep the `#speed-value.succeeded` wait at `3000 ms` with `.catch(() => {})` fallback so startup speed checks never stall or return `"Unavailable"` when throttled at 1 Mbps.
 5. **Current-Month Math:** Do not revert `avgDailyCurrentMonthGB` or `Month-End Forecast` back to raw cumulative router bytes without isolating the active month and enforcing the `daysElapsed >= 7` forecast rule.
+
+---
+
+## 7. Planned Future Update — Generic Router Profiles & First-Run Setup
+
+**Status: planned only. No implementation changes are included yet.**
+
+### Purpose
+
+Remove the remaining ZTE-specific assumptions from `scraper.js` so setting up a different router is a configuration task rather than a code edit. The rest of the app (CSV history, aggregation, cards, charts) is already router-agnostic.
+
+### What is currently router-specific
+
+- **Login:** password-only form with ZTE field/button selectors; username is not supported.
+- **Navigation:** hardcoded `a[href="#traffic_alert"]` sidebar link after login.
+- **Metric extraction:** hardcoded `Monthly Usage` text plus the current fallback scanner.
+- **Credentials:** only `ROUTER_IP` and `ROUTER_PASSWORD` are externalised in `login.env`.
+
+### Target design
+
+- **`login.env` (git-ignored):** secrets and endpoint only — `ROUTER_URL`, optional `ROUTER_USERNAME`, `ROUTER_PASSWORD`.
+- **`router-profile.json` (non-secret configuration):** auth mode (`password_only`, `username_password`, or `none`), username/password/submit selectors, navigation steps (`goto`, `click`, or ordered `click_path` selectors), usage-page URL/frame, metric label or CSS selector, value field (`total`/`download`/`upload`), unit, and wait timings.
+- Ship the existing ZTE settings as `router-profile.example.json` / default profile so current behavior remains unchanged. A per-install `router-profile.json` may be git-ignored if the user prefers not to publish their router layout.
+- Make `scraper.js` read the profile instead of hardcoding selectors; only fill a username when the profile defines it. Extend structured error codes with navigation and metric failures (e.g. `nav_failed`, `metric_not_found`) alongside the existing `auth_failed` / `unreachable` / `parse_failed`.
+
+### First-run setup / customisation flow
+
+A local setup wizard (terminal or a localhost setup page) should:
+
+1. Ask for router URL, auth mode, username (when applicable), and masked password.
+2. Open the router in a headed browser. Either auto-login with the supplied selectors/credentials, or pause so the user can complete an unusual login manually and press Enter to continue.
+3. Ask the user to navigate the router menus to the page that displays usage; capture the resulting URL, frame URL, and candidate link/text selectors.
+4. Scan that page for values with `GB`/`MB`/`TB` units, show the candidates, and let the user identify the monthly/total usage value. Store its label/selector/regex in the profile.
+5. Run a test extraction and print the parsed value before finishing.
+6. Save secrets to `login.env` and non-secret settings to `router-profile.json`; re-run setup or edit the profile if firmware changes break selectors.
+
+### Known limits
+
+- No automatic support for MFA, captcha, or SSO login flows; the manual-login pause covers unusual pages.
+- Router UIs vary widely (iframes, shadow DOM, client-side rendering), so the wizard records a profile rather than trying to auto-detect everything.
+- Firmware updates may invalidate selectors; a diagnostic screenshot/page dump plus the structured error codes should make re-running setup straightforward.
+
+### Suggested implementation order
+
+1. Profile-driven scraper plus optional username support, with today’s ZTE profile as the default (no behavior change).
+2. First-run capture/test wizard and saved `router-profile.json`.
+3. Expanded diagnostics and error codes for navigation/metric failures.
