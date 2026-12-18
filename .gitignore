@@ -9,3 +9,4 @@ login.env
 
 # Runtime artifacts
 error_screenshot.png
+usage_history.csv

@@ -24,7 +24,7 @@ A local Node.js web dashboard and automated scraper designed to monitor bandwidt
 router-tracker/
 ├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
 ├── csvEngine.js            # Reads/writes the usage CSV used by the charts
-├── usage_history.csv       # Usage log saved next to the app (committed in this repo)
+├── usage_history.csv       # Local usage log (git-ignored; auto-created with headers)
 ├── launch.bat              # Windows batch launcher (clears stale Node processes & opens Chrome)
 ├── login.env.example       # Credential template; copy to login.env (git-ignored)
 ├── set-router-password.bat # Prompt for a new router password and restart the app
@@ -68,8 +68,6 @@ This repository is preconfigured for a **password-only ZTE G5TS** login on your 
    ```
    Edit `router-tracker\login.env` and set `ROUTER_IP` (the ZTE gateway address, usually `192.168.0.1`) and `ROUTER_PASSWORD`. `login.env` is git-ignored, so your password stays on your PC. Use `router-tracker\set-router-password.bat` later if the password changes.
 
-4. **Check the CSV history** (see "Where Usage Data Is Saved" below) before first launch if you want to start with your own data rather than the history included in the repo.
-
 ## Usage
 
 ### Option 1: Windows One-Click Launcher
@@ -99,7 +97,7 @@ The batch file updates `ROUTER_PASSWORD` in `router-tracker/login.env` without t
 
 * Live scrapes append/update **`router-tracker/usage_history.csv`**. The path is resolved next to `csvEngine.js`, so it works no matter which directory you launch from.
 * Columns: `date`, `bytes_downloaded`, `bytes_uploaded`, `total_bytes`, `week_num`, `month_num`. The daily, weekly and monthly charts are built from this file.
-* This CSV is currently committed in the repository. If you want a clean history for your own line, delete or rename it locally before the first launch — the app recreates it with headers automatically. Keep the file to retain chart history, and don't edit it while the server is running.
+* The CSV is **git-ignored**, so your usage stays on your PC and is not shared through the repo. The app creates it with headers automatically on first run, so everyone starts with a clean history. Keep the file to retain chart history, and don't edit it while the server is running.
 * You can open the CSV in Excel for a spreadsheet view of the logged data.
 
 ## Dashboard Controls
