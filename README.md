@@ -18,6 +18,10 @@ A local Node.js web dashboard and automated scraper designed to monitor bandwidt
   * **Monthly Cycle:** Tracks the last 12 monthly billing cycles against the 450 GB ceiling.
 * **Graceful Shutdown:** Includes a **🛑 Close Application** button to stop the background server cleanly.
 
+## Dashboard Preview
+
+![ZTE G5TS Data Tracker dashboard showing current-month usage, quick speed test, remaining full-speed quota, month-end forecast, and daily/weekly/monthly charts](docs/dashboard-screenshot.png)
+
 ## Project Structure
 
 ```text
