@@ -25,11 +25,11 @@ A local Node.js web dashboard and automated scraper designed to monitor bandwidt
 ## Project Structure
 
 ```text
+Data Usage.bat              # Windows one-click launcher (run from the repo root)
 router-tracker/
 ├── server.js               # Express backend, API endpoints, router scraper, speed test & aggregation
 ├── csvEngine.js            # Reads/writes the usage CSV used by the charts
 ├── usage_history.csv       # Local usage log (git-ignored; auto-created with headers)
-├── launch.bat              # Windows batch launcher (clears stale Node processes & opens Chrome)
 ├── login.env.example       # Credential template; copy to login.env (git-ignored)
 ├── set-router-password.bat # Prompt for a new router password and restart the app
 ├── set-router-password.ps1 # Secure-input helper used by the batch file
@@ -75,7 +75,7 @@ This repository is preconfigured for a **password-only ZTE G5TS** login on your 
 ## Usage
 
 ### Option 1: Windows One-Click Launcher
-From the repository root, double-click **`Data Usage.bat`** (or create a desktop shortcut to it). From inside `router-tracker`, double-click **`launch.bat`** instead. The script will:
+Double-click **`Data Usage.bat`** from the repository root (or create a desktop shortcut to it). The script will:
 1. Terminate any lingering background `node.exe` processes to prevent port conflicts.
 2. Start `server.js` silently in the background.
 3. Open `http://localhost:3000` in a maximized Google Chrome tab.

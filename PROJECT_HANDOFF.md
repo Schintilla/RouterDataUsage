@@ -14,11 +14,11 @@ A local Node.js/Express + EJS web application with Puppeteer automation for moni
 
 ## 2. Architecture & File Map
 ```text
+Data Usage.bat              # Windows one-click launcher (run from the repo root)
 router-tracker/
 ├── server.js               # Express server, ZTE router scraper, /api/speedtest, CSV aggregation
 ├── csvEngine.js            # Reads/writes router-tracker/usage_history.csv (chart history)
 ├── usage_history.csv       # Local usage log (git-ignored; auto-created with headers)
-├── launch.bat              # Kills stale node.exe, starts server.js hidden, opens Chrome
 ├── views/
 │   └── dashboard.ejs       # Single-page EJS frontend (CSS, 4 summary cards, Chart.js bar charts)
 └── public/
