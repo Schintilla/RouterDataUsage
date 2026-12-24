@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-24
+
 ### Changed
 
 - Forecast status now reads `⚠️ Throttle cap exceeded` instead of `⚠️ Will exceed throttle cap` when zero quota remains.
@@ -46,6 +48,7 @@ First stable release.
 - Dashboard screenshot, Windows one-click launcher, graceful shutdown button and full setup documentation.
 - Planned generic router-profile / first-run setup roadmap in `PROJECT_HANDOFF.md` Section 7.
 
-[Unreleased]: https://github.com/Schintilla/RouterDataUsage/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Schintilla/RouterDataUsage/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/Schintilla/RouterDataUsage/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Schintilla/RouterDataUsage/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Schintilla/RouterDataUsage/releases/tag/v1.0.0
