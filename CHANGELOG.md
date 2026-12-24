@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Forecast status now reads `⚠️ Throttle cap exceeded` instead of `⚠️ Will exceed throttle cap` when zero quota remains.
+- Header scrape button starts as `🔄 Read Latest` and changes to `🔄 Refresh Live Data` after its first click.
+- Daily chart threshold label (`Daily FUP Budget`) is positioned near the start of the month instead of the end.
+- Speed test button relabelled from `🚀 Speed Test` to `🚀 Full Test`.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

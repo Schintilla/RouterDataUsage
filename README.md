@@ -9,7 +9,7 @@ A local Node.js web dashboard and automated scraper designed to monitor bandwidt
 * **Automatic Startup Throttle Check:** Runs a fast, headless 3-second check against [Fast.com](https://fast.com) on startup to verify whether the line is running normally (~50 Mbps by default) or throttled to 1 Mbps after exceeding the configured cap.
 * **Current-Month FUP & Daily Budget Tracking:**
   * **Current Monthly Usage:** Displays total usage and notes the configured FUP rule (`Throttled to 1 Mbps after 450 GB` by default).
-  * **Current Speed (Quick Test):** Shows the startup Fast.com reading, links directly to `Fast.com`, displays the configured `Subscribed Line Speed` (`50 Mbps` by default), and includes a **🚀 Speed Test** shortcut to [Speedtest.net](https://speedtest.net).
+  * **Current Speed (Quick Test):** Shows the startup Fast.com reading, links directly to `Fast.com`, displays the configured `Subscribed Line Speed` (`50 Mbps` by default), and includes a **🚀 Full Test** shortcut to [Speedtest.net](https://speedtest.net).
   * **Amount Left (full speed):** Calculates remaining full-speed quota before the configured cap (450 GB by default), current-month-only daily average (`Average used daily is X`), and the daily allowance required to stay under cap (or `Cap reached and exceeded` once breached).
   * **Month-End Forecast:** Projects month-end consumption strictly from current-month usage once at least **7 days** of the month have elapsed, warning `⚠️ Will exceed throttle cap` if projected usage exceeds the configured cap.
 * **Interactive Multi-View Charts (Chart.js):**
@@ -127,8 +127,8 @@ The batch file updates `ROUTER_PASSWORD` in `router-tracker/login.env` without t
 
 ## Dashboard Controls
 
-* **🔄 Refresh Live Data:** Triggers an immediate scrape of the ZTE G5TS router and updates all cards and charts.
-* **🚀 Speed Test:** Opens [Speedtest.net](https://speedtest.net) in a new tab for a full line speed check against your configured line speed (50 Mbps by default).
+* **🔄 Read Latest / Refresh Live Data:** Starts as **Read Latest**; once clicked, the label changes to **Refresh Live Data**. Triggers an immediate scrape of the ZTE G5TS router and updates all cards and charts.
+* **🚀 Full Test:** Opens [Speedtest.net](https://speedtest.net) in a new tab for a full line speed check against your configured line speed (50 Mbps by default).
 * **🛑 Close Application:** Safely shuts down the background Node.js server and closes the dashboard window.
 
 ## Changelog

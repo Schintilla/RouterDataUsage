@@ -86,7 +86,7 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
 
 ### Header
 - Title (`<h1>`): **`ZTE G5TS Data Tracker - Vodacom 5G`**
-- Buttons (top right): `🔄 Refresh Live Data` and `🛑 Close Application` (no Speed Test button in header; no top alert banner).
+- Buttons (top right): `🔄 Read Latest` initially (becomes `🔄 Refresh Live Data` after its first click) and `🛑 Close Application` (no Speed Test button in header; no top alert banner).
 
 ### Top Metric Grid (4 Cards — Large Values Aligned Horizontally)
 1. **Card 1 (`#actualCard`):**
@@ -99,7 +99,7 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
    - Large Value: `Testing...` -> `<X> Mbps` (populated automatically on load via `runStartupSpeedTest()`)
    - Subtext 1 (placed **below** large value so all 4 large numbers align): `<a href="https://fast.com" target="_blank">Fast.com</a>`
    - Subtext 2: `Subscribed Line Speed: <strong><LINE_SPEED_MBPS> Mbps</strong>` (default `50`)
-   - Action Button: `🚀 Speed Test` (opens `https://speedtest.net` in a new tab)
+   - Action Button: `🚀 Full Test` (opens `https://speedtest.net` in a new tab)
 3. **Card 3 (`#remainingCard`):**
    - Title: `Amount Left (full speed)`
    - Large Value: `X.XX GB` (or `0.00 GB` when `<= 0`)
@@ -113,10 +113,10 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
    - Title: `Month-End Forecast`
    - Large Value: `Pending...` (Days 1–6) or `X.XX GB` (Day 7+)
    - Basis Line: `Based on X.XX GB/day over <daysElapsed> days`
-   - Status Line: `⚠️ Will exceed throttle cap` (red border `#ef4444` when `> FUP_CAP_GB`, default `450 GB`) or `✅ On track to stay within cap` (green border `#16a34a`).
+   - Status Line: `⚠️ Throttle cap exceeded` (red border `#ef4444` when `remainingDataGB <= 0`), `⚠️ Will exceed throttle cap` (red border `#ef4444` when projected `> FUP_CAP_GB`, default `450 GB`), or `✅ On track to stay within cap` (green border `#16a34a`).
 
 ### Charts (`Chart.js` + `chartjs-plugin-annotation`)
-- **Daily Profile (`daily`):** Bars matching the active month (`dateLabel.endsWith('-' + currentMonthAbbr)`) render in **green (`#16a34a`)**; prior month bars render in **blue (`#2563eb`)**. The legend shows both series: `Current Month (GB)` in green and `Prior Month (GB)` in blue. Red threshold line at `FUP_CAP_GB / 30` (`Daily FUP Budget`; `15.0 GB` by default).
+- **Daily Profile (`daily`):** Bars matching the active month (`dateLabel.endsWith('-' + currentMonthAbbr)`) render in **green (`#16a34a`)**; prior month bars render in **blue (`#2563eb`)**. The legend shows both series: `Current Month (GB)` in green and `Prior Month (GB)` in blue. Red threshold line at `FUP_CAP_GB / 30` (`Daily FUP Budget`; `15.0 GB` by default) with its label positioned at `'start'` (near the start of the month); weekly/monthly threshold labels stay at `'end'`.
 - **Weekly Summary (`weekly`):** Green bars (`#16a34a`), red threshold line at `FUP_CAP_GB * 7 / 30` (`Weekly FUP Budget`; `105.0 GB` by default).
 - **Monthly Cycle (`monthly`):** Purple bars (`#7c3aed`), red threshold line at `FUP_CAP_GB` (`Monthly FUP Ceiling`; `450.0 GB` by default).
 

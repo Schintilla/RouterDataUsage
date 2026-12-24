@@ -200,7 +200,7 @@
         <h1>ZTE G5TS Data Tracker - Vodacom 5G</h1>
       </div>
       <div class="btn-group">
-        <button id="scrapeBtn" class="btn-primary" onclick="triggerManualScrape()">🔄 Refresh Live Data</button>
+        <button id="scrapeBtn" class="btn-primary" onclick="triggerManualScrape()">🔄 Read Latest</button>
         <button class="btn-danger" onclick="triggerApplicationShutdown()">🛑 Close Application</button>
       </div>
     </header>
@@ -220,7 +220,7 @@
           <a href="https://fast.com" target="_blank" rel="noopener noreferrer">Fast.com</a>
         </div>
         <div class="card-status" style="margin-top: 0.25rem;">Subscribed Line Speed: <strong><%= lineSpeedMbps %> Mbps</strong></div>
-        <button class="btn-success btn-sm" onclick="window.open('https://speedtest.net', '_blank')">🚀 Speed Test</button>
+        <button class="btn-success btn-sm" onclick="window.open('https://speedtest.net', '_blank')">🚀 Full Test</button>
       </div>
 
 
@@ -351,7 +351,10 @@
             document.getElementById('forecastBasisText').innerText =
               `Based on ${formatSize(avgDailyCurrentMonthGB)}/day over ${daysElapsed} days`;
 
-            if (predictedCurrentMonthGB > allowanceLimitGB) {
+            if (remainingDataGB <= 0) {
+              document.getElementById('forecastStatusText').innerText = "⚠️ Throttle cap exceeded";
+              forecastCard.style.borderLeftColor = "#ef4444";
+            } else if (predictedCurrentMonthGB > allowanceLimitGB) {
               document.getElementById('forecastStatusText').innerText = "⚠️ Will exceed throttle cap";
               forecastCard.style.borderLeftColor = "#ef4444";
             } else {
@@ -405,7 +408,7 @@
       }
     }
 
-    function renderChart(labels, datasets, title, thresholdValue, thresholdLabel) {
+    function renderChart(labels, datasets, title, thresholdValue, thresholdLabel, thresholdLabelPosition = 'end') {
       const ctx = document.getElementById('usageChart').getContext('2d');
       if (myChart) myChart.destroy();
       
@@ -458,7 +461,7 @@
                   label: {
                     display: true,
                     content: thresholdLabel + ": " + thresholdValue.toFixed(1) + " GB",
-                    position: 'end',
+                    position: thresholdLabelPosition,
                     backgroundColor: '#ef4444',
                     color: 'white',
                     font: { weight: 'bold', size: 11 }
@@ -480,7 +483,7 @@
 
     function renderView(type) {
       if (!processedData || !processedData.daily || processedData.daily.length === 0) {
-        renderChart([], [], 'No logged history. Click Refresh above!', <%= dailyBudgetGB %>, 'Daily Average Limit');
+        renderChart([], [], 'No logged history. Use the button above!', <%= dailyBudgetGB %>, 'Daily Average Limit');
         return;
       }
 
@@ -503,7 +506,7 @@
             { label: 'Current Month (GB)', color: '#16a34a' },
             { label: 'Prior Month (GB)', color: '#2563eb' }
           ]
-        }], 'Actual Daily Increments', <%= dailyBudgetGB %>, 'Daily FUP Budget');
+        }], 'Actual Daily Increments', <%= dailyBudgetGB %>, 'Daily FUP Budget', 'start');
         
       } else if (type === 'weekly') {
         const labels = processedData.weekly.map(item => item.label);
