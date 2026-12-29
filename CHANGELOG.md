@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
 ### Added
 
 - Automatic daily check on dashboard open: after the startup quick speed test, if the usage history has no entry for today the router is scraped automatically, showing `⏳ Checking today's usage automatically...` while it runs and switching the header button to `🔄 Refresh Live Data`.
@@ -52,7 +54,8 @@ First stable release.
 - Dashboard screenshot, Windows one-click launcher, graceful shutdown button and full setup documentation.
 - Planned generic router-profile / first-run setup roadmap in `PROJECT_HANDOFF.md` Section 7.
 
-[Unreleased]: https://github.com/Schintilla/RouterDataUsage/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Schintilla/RouterDataUsage/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Schintilla/RouterDataUsage/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Schintilla/RouterDataUsage/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Schintilla/RouterDataUsage/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Schintilla/RouterDataUsage/releases/tag/v1.0.0
