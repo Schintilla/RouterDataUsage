@@ -371,26 +371,64 @@
     }
 
 
-    async function triggerManualScrape() {
+    function isTodayChecked() {
+      const latestDate = processedData?.latestRaw?.date;
+      if (!latestDate) return false;
+      const now = new Date();
+      const todayKey =
+        `${now.getFullYear()}-` +
+        `${String(now.getMonth() + 1).padStart(2, '0')}-` +
+        `${String(now.getDate()).padStart(2, '0')}`;
+      return String(latestDate) === todayKey;
+    }
+
+    async function runStartupSequence() {
+      await fetchData();
+      await runStartupSpeedTest();
+
+      if (!isTodayChecked()) {
+        await triggerManualScrape({ auto: true });
+      }
+    }
+
+    async function triggerManualScrape(options = {}) {
+      const auto = options === true || options.auto === true;
       const btn = document.getElementById('scrapeBtn');
+      const lastUpdatedEl = document.getElementById('lastUpdatedDisplay');
       btn.disabled = true;
       btn.innerText = "⚡ Scraping Router Data...";
+      if (auto) {
+        lastUpdatedEl.innerText = "⏳ Checking today's usage automatically...";
+      }
       try {
         const response = await fetch('/api/scrape-now');
         const result = await response.json();
         if (result.success) {
           await fetchData();
         } else if (result.code === 'auth_failed') {
-          alert(
-            "Router password rejected.\n\n" +
-            "Update ROUTER_PASSWORD in router-tracker\\login.env (or run router-tracker\\set-router-password.bat), " +
-            "then restart the tracker and try again."
-          );
+          if (auto) {
+            lastUpdatedEl.innerText = "Auto-check failed: router password rejected. Run set-router-password.bat.";
+          } else {
+            alert(
+              "Router password rejected.\n\n" +
+              "Update ROUTER_PASSWORD in router-tracker\\login.env (or run router-tracker\\set-router-password.bat), " +
+              "then restart the tracker and try again."
+            );
+          }
         } else {
-          alert("Scraping failed: " + (result.message || "Unknown error"));
+          const message = result.message || "Unknown error";
+          if (auto) {
+            lastUpdatedEl.innerText = "Auto-check failed: " + message;
+          } else {
+            alert("Scraping failed: " + message);
+          }
         }
       } catch (err) {
-        alert("Could not reach backend scraper server.");
+        if (auto) {
+          lastUpdatedEl.innerText = "Auto-check failed: could not reach backend scraper server.";
+        } else {
+          alert("Could not reach backend scraper server.");
+        }
       } finally {
         btn.disabled = false;
         btn.innerText = "🔄 Refresh Live Data";
@@ -532,8 +570,7 @@
       }
     }
 
-    fetchData();
-    runStartupSpeedTest();
+    runStartupSequence();
   </script>
 </body>
 </html>

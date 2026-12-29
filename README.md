@@ -7,6 +7,7 @@ A local Node.js web dashboard and automated scraper designed to monitor bandwidt
 * **Live Router Scraping:** Pulls real-time byte volume metrics directly from the ZTE G5TS router interface on demand.
 * **Strict Binary Calculation:** Converts raw router bytes using true binary units (`1024³` GiB/TiB) to accurately match ISP FUP quota measurements without decimal inflation.
 * **Automatic Startup Throttle Check:** Runs a fast, headless 3-second check against [Fast.com](https://fast.com) on startup to verify whether the line is running normally (~50 Mbps by default) or throttled to 1 Mbps after exceeding the configured cap.
+* **Automatic Daily Check:** If the usage history has no entry for today, the dashboard automatically reads the router once after the quick speed test, showing `⏳ Checking today's usage automatically...` while it runs. The header button then reads `🔄 Refresh Live Data`.
 * **Current-Month FUP & Daily Budget Tracking:**
   * **Current Monthly Usage:** Displays total usage and notes the configured FUP rule (`Throttled to 1 Mbps after 450 GB` by default).
   * **Current Speed (Quick Test):** Shows the startup Fast.com reading, links directly to `Fast.com`, displays the configured `Subscribed Line Speed` (`50 Mbps` by default), and includes a **🚀 Full Test** shortcut to [Speedtest.net](https://speedtest.net).
@@ -127,7 +128,7 @@ The batch file updates `ROUTER_PASSWORD` in `router-tracker/login.env` without t
 
 ## Dashboard Controls
 
-* **🔄 Read Latest / Refresh Live Data:** Starts as **Read Latest**; once clicked, the label changes to **Refresh Live Data**. Triggers an immediate scrape of the ZTE G5TS router and updates all cards and charts.
+* **🔄 Read Latest / Refresh Live Data:** Starts as **Read Latest**; after the first scrape (manual, or the automatic daily check performed after the startup speed test) the label changes to **Refresh Live Data**. Triggers an immediate scrape of the ZTE G5TS router and updates all cards and charts.
 * **🚀 Full Test:** Opens [Speedtest.net](https://speedtest.net) in a new tab for a full line speed check against your configured line speed (50 Mbps by default).
 * **🛑 Close Application:** Safely shuts down the background Node.js server and closes the dashboard window.
 

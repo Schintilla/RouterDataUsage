@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Automatic daily check on dashboard open: after the startup quick speed test, if the usage history has no entry for today the router is scraped automatically, showing `⏳ Checking today's usage automatically...` while it runs and switching the header button to `🔄 Refresh Live Data`.
+
 ## [1.1.1] - 2026-12-24
 
 ### Changed

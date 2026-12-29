@@ -86,7 +86,8 @@ Gracefully terminates the Node.js server process (`process.exit(0)`) after retur
 
 ### Header
 - Title (`<h1>`): **`ZTE G5TS Data Tracker - Vodacom 5G`**
-- Buttons (top right): `🔄 Read Latest` initially (becomes `🔄 Refresh Live Data` after its first click) and `🛑 Close Application` (no Speed Test button in header; no top alert banner).
+- Buttons (top right): `🔄 Read Latest` initially (becomes `🔄 Refresh Live Data` after its first scrape) and `🛑 Close Application` (no Speed Test button in header; no top alert banner).
+- **Startup sequence:** loads `/api/usage`, runs the quick Fast.com speed test, then checks whether the CSV has an entry for today (latest `date` equals today's local `YYYY-MM-DD`). If not, it automatically triggers `/api/scrape-now`, shows `⏳ Checking today's usage automatically...` in the usage card's last-updated line (non-blocking inline error on failure), and updates the header button to `🔄 Refresh Live Data`. If today already has an entry, no automatic scrape runs and the button stays `🔄 Read Latest`.
 
 ### Top Metric Grid (4 Cards — Large Values Aligned Horizontally)
 1. **Card 1 (`#actualCard`):**
